@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name }} | Derivco BCM Tool{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2>{{ site.name }}</h2>
+    <div>
+        <a class="btn small" href="{{ url_for('bcp_detail', site_id=site.id) }}">{{ 'View BCP' if bcp else '+ Create BCP' }}</a>
+        <a class="btn secondary small" href="{{ url_for('site_edit', site_id=site.id) }}">Edit Site</a>
+        <form method="post" action="{{ url_for('site_delete', site_id=site.id) }}" style="display:inline;" onsubmit="return confirm('Delete this site and all its risk data? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn danger small" type="submit">Delete Site</button>
+        </form>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Site Details</h3>
+        <table class="compact">
+            <tr><td class="muted">Address</td><td>{{ site.address or '-' }}</td></tr>
+            <tr><td class="muted">Production Site</td><td>{{ site.is_production_site }}</td></tr>
+            <tr><td class="muted">Assessment Date</td><td>{{ site.assessment_date or '-' }}</td></tr>
+            <tr><td class="muted">Completed By</td><td>{{ site.completed_by or '-' }}</td></tr>
+            <tr><td class="muted">Participants</td><td>{{ site.participants or '-' }}</td></tr>
+            <tr><td class="muted">Key Site Functions</td><td style="white-space: pre-line;">{{ site.key_site_functions or '-' }}</td></tr>
+            <tr><td class="muted">Total Headcount</td><td>{{ site.total_headcount if site.total_headcount else '-' }}</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Overall Risk Rating</h3>
+        {% if rating %}
+        <p style="margin-bottom: 10px;"><span class="badge {{ rating|lower }}" style="font-size:1em; padding:8px 18px;">{{ rating }}</span></p>
+        <p class="muted">Average Overall Risk Score across {{ threats|length }} threat(s): <strong>{{ '%.1f'|format(avg) }}</strong></p>
+        <p class="muted" style="margin-top:6px;">{{ action }}</p>
+        {% else %}
+        <p class="muted">No threats logged yet &mdash; add threats to the risk register below to calculate an overall rating.</p>
+        {% endif %}
+        <h4 style="margin-top:18px; font-size:0.85em; color:#374151;">Overall Risk Score Key</h4>
+        <table class="compact" style="margin-top:8px;">
+            <tr><th>Score Range</th><th>Rating</th><th>Recommended Action</th></tr>
+            {% for low, high, r, act in risk_bands %}
+            <tr><td>{{ low }} - {{ high }}</td><td><span class="badge {{ r|lower }}">{{ r }}</span></td><td class="muted">{{ act }}</td></tr>
+            {% endfor %}
+        </table>
+        <p class="muted" style="margin-top:8px; font-size:0.8em;">Overall Risk Score = Likelihood &times; Impact Score (highest of the five impact categories).</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="page-header" style="margin-bottom: 12px;">
+        <h3 style="margin:0;">Threat &amp; Risk Register</h3>
+        <a class="btn small" href="{{ url_for('threat_new', site_id=site.id) }}">+ Add Threat</a>
+    </div>
+    {% if threats %}
+    <div style="overflow-x:auto;">
+    <table class="compact">
+        <tr>
+            <th>Category</th><th>Description</th><th>Likelihood</th>
+            <th>Op.</th><th>Reg.</th><th>Fin.</th><th>Rep.</th><th>People</th>
+            <th>Impact Score</th><th>Overall Score</th><th>Rating</th><th>RTO</th><th></th>
+        </tr>
+        {% for tv in threats %}
+        {% set t = tv.row %}
+        <tr>
+            <td>{{ t.category }}</td>
+            <td>{{ t.description }}</td>
+            <td>{{ likelihood_labels[t.likelihood_score] }}</td>
+            <td>{{ t.impact_operational }}</td>
+            <td>{{ t.impact_regulatory }}</td>
+            <td>{{ t.impact_financial }}</td>
+            <td>{{ t.impact_reputational }}</td>
+            <td>{{ t.impact_people }}</td>
+            <td>{{ tv.impact_score }}</td>
+            <td><strong>{{ tv.overall_score }}</strong></td>
+            <td><span class="badge {{ tv.rating|lower }}">{{ tv.rating }}</span></td>
+            <td>{{ t.rto or '-' }}</td>
+            <td class="actions-cell">
+                <a class="btn small secondary" href="{{ url_for('threat_edit', site_id=site.id, threat_id=t.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('threat_delete', site_id=site.id, threat_id=t.id) }}" style="display:inline;" onsubmit="return confirm('Remove this threat?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No threats logged yet. <a href="{{ url_for('threat_new', site_id=site.id) }}">Add the first one</a>.</p>
+    {% endif %}
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Escalation Notes</h3>
+        {% if notes %}
+        <table class="compact">
+            <tr><th>Area</th><th>Note</th><th></th></tr>
+            {% for n in notes %}
+            <tr>
+                <td>{{ n.area }}</td>
+                <td style="white-space: pre-line;">{{ n.note }}</td>
+                <td class="actions-cell">
+                    <form method="post" action="{{ url_for('note_delete', site_id=site.id, note_id=n.id) }}" onsubmit="return confirm('Delete this note?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn small danger" type="submit">Del</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted" style="margin-bottom: 12px;">No escalation notes yet.</p>
+        {% endif %}
+        <form class="stacked" method="post" action="{{ url_for('note_new', site_id=site.id) }}" style="margin-top: 16px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Area (e.g. SOC, IC, SERVER)</label>
+            <input type="text" name="area" required>
+            <label>Note</label>
+            <textarea name="note" required></textarea>
+            <div class="actions"><button class="btn small" type="submit">Add Note</button></div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Headcount Breakdown</h3>
+        {% if roles %}
+        <p class="muted" style="margin-bottom: 10px;">Rows may include both department subtotals and individual
+            roles, as imported from the source spreadsheet &mdash; use Total Headcount above for the verified figure,
+            not the sum of rows below ({{ role_total }}).</p>
+        <table class="compact">
+            <tr><th>Department</th><th>Role</th><th>Count</th><th></th></tr>
+            {% for r in roles %}
+            <tr>
+                <td>{{ r.department or '-' }}</td>
+                <td>{{ r.role }}</td>
+                <td>{{ r.headcount }}</td>
+                <td class="actions-cell">
+                    <form method="post" action="{{ url_for('role_delete', site_id=site.id, role_id=r.id) }}" onsubmit="return confirm('Delete this row?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn small danger" type="submit">Del</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted" style="margin-bottom: 12px;">No headcount data yet.</p>
+        {% endif %}
+        <form class="inline-form" method="post" action="{{ url_for('role_new', site_id=site.id) }}" style="margin-top: 16px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="department" placeholder="Department" style="flex:1;">
+            <input type="text" name="role" placeholder="Role" required style="flex:1;">
+            <input type="number" name="headcount" placeholder="Count" min="0" required style="width:90px;">
+            <button class="btn small" type="submit">Add</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="page-header" style="margin-bottom: 12px;">
+        <h3 style="margin:0;">Test &amp; Exercise History</h3>
+        <a class="btn small" href="{{ url_for('test_exercise_new', site_id=site.id) }}">+ New Test &amp; Exercise</a>
+    </div>
+    {% if exercises %}
+    <table class="compact">
+        <tr><th>Date</th><th>Plan Tested</th><th>Risk Level</th><th>Successful</th><th></th></tr>
+        {% for e in exercises %}
+        <tr>
+            <td>{{ e.test_date or '-' }}</td>
+            <td>{{ e.plan_name or '-' }}</td>
+            <td>{{ e.risk_level or '-' }}</td>
+            <td>
+                {% if e.test_successful == 'Yes' %}<span class="badge low">Yes</span>
+                {% elif e.test_successful == 'No' %}<span class="badge critical">No</span>
+                {% else %}<span class="muted">{{ e.test_successful or '-' }}</span>{% endif %}
+            </td>
+            <td class="actions-cell"><a class="btn small secondary" href="{{ url_for('test_exercise_detail', exercise_id=e.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No Test &amp; Exercise records yet. <a href="{{ url_for('test_exercise_new', site_id=site.id) }}">Log the first one</a>.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

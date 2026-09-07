@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ bia.entity_name }} | Derivco BCM Tool{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2>{{ bia.entity_name }}</h2>
+    <div>
+        <a class="btn secondary small" href="{{ url_for('bia_edit', bia_id=bia.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('bia_delete', bia_id=bia.id) }}" style="display:inline;" onsubmit="return confirm('Delete this BIA and all its data? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn danger small" type="submit">Delete BIA</button>
+        </form>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Overview</h3>
+        <table class="compact">
+            <tr><td class="muted">Template Version</td><td>{{ bia.template_version or '-' }}</td></tr>
+            <tr><td class="muted">Confidentiality</td><td>{{ bia.confidentiality }}</td></tr>
+            <tr><td class="muted">Linked Site</td><td>{% if site %}<a href="{{ url_for('site_detail', site_id=site.id) }}">{{ site.name }}</a>{% else %}-{% endif %}</td></tr>
+            <tr><td class="muted">Critical Processes</td><td>{{ processes|length }}</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Key Stakeholders</h3>
+        {% if stakeholders %}
+        <table class="compact">
+            <tr><th>Name</th><th>Role</th><th>Department</th><th>Review Date</th><th></th></tr>
+            {% for st in stakeholders %}
+            <tr>
+                <td>{{ st.name }}</td><td>{{ st.role }}</td><td>{{ st.department }}</td><td>{{ st.review_date }}</td>
+                <td class="actions-cell">
+                    <form method="post" action="{{ url_for('stakeholder_delete', bia_id=bia.id, stakeholder_id=st.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn small danger" type="submit">Del</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted" style="margin-bottom: 12px;">No stakeholders logged yet.</p>
+        {% endif %}
+        <form class="inline-form" method="post" action="{{ url_for('stakeholder_new', bia_id=bia.id) }}" style="margin-top: 14px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="name" placeholder="Name" required style="flex:1;">
+            <input type="text" name="role" placeholder="Role" style="flex:1;">
+            <input type="text" name="department" placeholder="Department" style="flex:1;">
+            <input type="date" name="review_date" style="flex:1;">
+            <button class="btn small" type="submit">Add</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="page-header" style="margin-bottom: 12px;">
+        <h3 style="margin:0;">Critical Process Register</h3>
+        <a class="btn small" href="{{ url_for('process_new', bia_id=bia.id) }}">+ Add Process</a>
+    </div>
+    {% if processes %}
+    <div style="overflow-x:auto;">
+    <table class="compact">
+        <tr>
+            <th>Business Unit</th><th>Process</th><th>Owner</th><th>RTO</th><th>RPO</th><th>MTPD</th>
+            <th>Systems</th><th>WFH</th><th></th>
+        </tr>
+        {% for p in processes %}
+        <tr>
+            <td>{{ p.business_unit }}</td>
+            <td>{{ p.process_name }}</td>
+            <td>{{ p.process_owner }}</td>
+            <td>{{ p.rto }}</td>
+            <td>{{ p.rpo }}</td>
+            <td>{{ p.mtpd }}</td>
+            <td style="white-space: pre-line;">{{ p.critical_systems }}</td>
+            <td>{{ p.wfh_capability }}</td>
+            <td class="actions-cell">
+                <a class="btn small secondary" href="{{ url_for('process_edit', bia_id=bia.id, process_id=p.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('process_delete', bia_id=bia.id, process_id=p.id) }}" style="display:inline;" onsubmit="return confirm('Remove this process?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No critical processes logged yet. <a href="{{ url_for('process_new', bia_id=bia.id) }}">Add the first one</a>.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Version History</h3>
+    {% if versions %}
+    <table class="compact">
+        <tr><th>Version</th><th>Date</th><th>Changed By</th><th>Comments</th></tr>
+        {% for v in versions %}
+        <tr><td>{{ v.version }}</td><td>{{ v.version_date }}</td><td>{{ v.changed_by }}</td><td>{{ v.comments }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No version history yet.</p>
+    {% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('version_new', bia_id=bia.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="version" placeholder="Version, e.g. 1" style="width:100px;">
+        <input type="date" name="version_date">
+        <input type="text" name="changed_by" placeholder="Changed by" style="flex:1;">
+        <input type="text" name="comments" placeholder="Comments" style="flex:2;">
+        <button class="btn small" type="submit">Add</button>
+    </form>
+</div>
+
+{% endblock %}

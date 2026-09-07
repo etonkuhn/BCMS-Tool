@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if bia else 'New' }} BIA | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit BIA' if bia else 'New Business Impact Analysis' }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('bia_edit', bia_id=bia.id) if bia else url_for('bia_new') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="entity_name">Entity / Business Unit Name</label>
+        <input type="text" id="entity_name" name="entity_name" required value="{{ bia.entity_name if bia else '' }}" placeholder="e.g. GGL DBN FP2">
+
+        <div class="row-2">
+            <div>
+                <label for="template_version">Template Version</label>
+                <input type="text" id="template_version" name="template_version" value="{{ bia.template_version if bia else 'v2.0' }}">
+            </div>
+            <div>
+                <label for="confidentiality">Confidentiality</label>
+                <input type="text" id="confidentiality" name="confidentiality" value="{{ bia.confidentiality if bia else 'CONFIDENTIAL' }}">
+            </div>
+        </div>
+
+        <label for="site_id">Linked Site (optional)</label>
+        <select id="site_id" name="site_id">
+            <option value="">-- None --</option>
+            {% for s in sites %}
+            <option value="{{ s.id }}" {% if bia and bia.site_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if bia else 'Create BIA' }}</button>
+            <a class="btn secondary" href="{{ url_for('bia_detail', bia_id=bia.id) if bia else url_for('bias_list') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

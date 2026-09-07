@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if bcp else 'New' }} BCP | {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit BCP' if bcp else 'New Business Continuity Plan' }} &mdash; {{ site.name }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('bcp_edit', site_id=site.id) if bcp else url_for('bcp_new', site_id=site.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="scope_text">Scope</label>
+        <textarea id="scope_text" name="scope_text" placeholder="Purpose of this BCP for the site">{{ bcp.scope_text if bcp else '' }}</textarea>
+
+        <div class="row-2">
+            <div>
+                <label for="plan_owner">Plan Owner</label>
+                <input type="text" id="plan_owner" name="plan_owner" value="{{ bcp.plan_owner if bcp else '' }}" placeholder="e.g. Cape Town GM: Lisna Kinghorn">
+            </div>
+            <div>
+                <label for="alternate_owner">Alternate Owner</label>
+                <input type="text" id="alternate_owner" name="alternate_owner" value="{{ bcp.alternate_owner if bcp else '' }}">
+            </div>
+        </div>
+
+        <label for="communication_channel">Communication Channel</label>
+        <input type="text" id="communication_channel" name="communication_channel" value="{{ bcp.communication_channel if bcp else '' }}" placeholder="e.g. Cape Town BC Planning &amp; Crisis Management channel in MS Teams">
+
+        <label for="review_approval_text">Review &amp; Approval</label>
+        <textarea id="review_approval_text" name="review_approval_text" placeholder="Who owns this plan, and the review/testing cadence">{{ bcp.review_approval_text if bcp else '' }}</textarea>
+
+        <label for="current_version">Current Version</label>
+        <input type="text" id="current_version" name="current_version" value="{{ bcp.current_version if bcp else '' }}" placeholder="e.g. 2.2">
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if bcp else 'Create BCP' }}</button>
+            <a class="btn secondary" href="{{ url_for('bcp_detail', site_id=site.id) if bcp else url_for('site_detail', site_id=site.id) }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

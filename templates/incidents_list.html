@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Incidents | Derivco BCM Tool{% endblock %}
+{% block content %}
+{% set status_badge = {'Open': 'critical', 'Monitoring': 'medium', 'Resolved': 'low', 'Closed': 'unrated'} %}
+<div class="page-header">
+    <h2>Incidents</h2>
+    <a class="btn" href="{{ url_for('incident_new') }}">+ Log Incident</a>
+</div>
+<div class="card">
+    {% if incidents_view %}
+    <table>
+        <tr><th>Title</th><th>Site(s)</th><th>Scope</th><th>Severity</th><th>Status</th><th>Reported</th><th>Crisis Plan Activated</th><th></th></tr>
+        {% for v in incidents_view %}
+        {% set i = v.incident %}
+        <tr>
+            <td><a href="{{ url_for('incident_detail', incident_id=i.id) }}">{{ i.title }}</a></td>
+            <td>{{ v.site_names|join(', ') if v.site_names else '-' }}</td>
+            <td><span class="badge scope">{{ i.scope }}</span></td>
+            <td><span class="badge {{ i.severity|lower }}">{{ i.severity }}</span></td>
+            <td><span class="badge {{ status_badge.get(i.status, 'unrated') }}">{{ i.status }}</span></td>
+            <td>{{ i.reported_at or '-' }}</td>
+            <td>{{ i.crisis_plan_activated }}</td>
+            <td class="actions-cell"><a class="btn small secondary" href="{{ url_for('incident_detail', incident_id=i.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No incidents logged yet. <a href="{{ url_for('incident_new') }}">Log the first one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Crisis Management Plans | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Crisis Management Plans</h2>
+    <a class="btn" href="{{ url_for('crisis_plan_new') }}">+ New Crisis Management Plan</a>
+</div>
+<div class="card">
+    {% if rows %}
+    <table>
+        <tr><th>Entity</th><th>Current Version</th><th>CMT Contacts</th><th></th></tr>
+        {% for r in rows %}
+        <tr>
+            <td><a href="{{ url_for('crisis_plan_detail', plan_id=r.id) }}">{{ r.entity_name }}</a></td>
+            <td>{{ r.current_version or '-' }}</td>
+            <td>{{ r.contact_count }}</td>
+            <td class="actions-cell"><a class="btn small secondary" href="{{ url_for('crisis_plan_detail', plan_id=r.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No Crisis Management Plans yet. <a href="{{ url_for('crisis_plan_new') }}">Create the first one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Derivco BCM Tool{% endblock %}
+{% block content %}
+
+<div class="grid-auto">
+    <div class="card dashboard-card">
+        <div class="page-header" style="margin-bottom: 10px;">
+            <h3 style="margin:0;">Site Risk Assessments = {{ site_summaries|length }}</h3>
+            <a class="btn small" href="{{ url_for('site_new') }}">+ New Site</a>
+        </div>
+        {% set high_critical_count = site_summaries|selectattr('rating', 'in', ['High', 'Critical'])|list|length %}
+        {% if high_critical_count %}
+        <p class="muted" style="margin-bottom: 10px;">{{ high_critical_count }} rated High / Critical.</p>
+        {% endif %}
+        {% if site_summaries %}
+        <table class="compact">
+            <tr><th>Site</th><th>Overall Rating</th><th>Threats</th></tr>
+            {% for s in site_summaries %}
+            <tr>
+                <td><a href="{{ url_for('site_detail', site_id=s.site.id) }}">{{ s.site.name }}</a></td>
+                <td>{% if s.rating %}<span class="badge {{ s.rating|lower }}">{{ s.rating }}</span>{% else %}<span class="muted">Not assessed</span>{% endif %}</td>
+                <td>{{ s.threat_count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">No sites yet. <a href="{{ url_for('site_new') }}">Create the first one</a>.</p>
+        {% endif %}
+    </div>
+
+    <div class="card dashboard-card">
+        <div class="page-header" style="margin-bottom: 10px;">
+            <h3 style="margin:0;">Business Impact Analyses = {{ bias_rows|length }}</h3>
+            <a class="btn small" href="{{ url_for('bia_new') }}">+ New BIA</a>
+        </div>
+        {% if bias_rows %}
+        <table class="compact">
+            <tr><th>Entity</th><th>Version</th><th>Processes</th></tr>
+            {% for b in bias_rows %}
+            <tr>
+                <td><a href="{{ url_for('bia_detail', bia_id=b.id) }}">{{ b.entity_name }}</a></td>
+                <td>{{ b.template_version or '-' }}</td>
+                <td>{{ b.process_count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">No BIAs yet. <a href="{{ url_for('bia_new') }}">Create the first one</a>.</p>
+        {% endif %}
+    </div>
+
+    <div class="card dashboard-card">
+        <div class="page-header" style="margin-bottom: 10px;">
+            <h3 style="margin:0;">Business Continuity Plans = {{ bcp_rows|selectattr('bcp_id')|list|length }}</h3>
+            <a class="btn small secondary" href="{{ url_for('bcps_list') }}">View All</a>
+        </div>
+        {% if bcp_rows %}
+        <table class="compact">
+            <tr><th>Site</th><th>Status</th><th>Version</th></tr>
+            {% for r in bcp_rows %}
+            <tr>
+                <td><a href="{{ url_for('bcp_detail', site_id=r.site_id) if r.bcp_id else url_for('bcp_new', site_id=r.site_id) }}">{{ r.site_name }}</a></td>
+                <td>{% if r.bcp_id %}<span class="badge low">Created</span>{% else %}<span class="badge unrated">Not Started</span>{% endif %}</td>
+                <td>{{ r.current_version or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">No sites yet. <a href="{{ url_for('site_new') }}">Create one</a> to start a BCP.</p>
+        {% endif %}
+    </div>
+
+    <div class="card dashboard-card">
+        <div class="page-header" style="margin-bottom: 10px;">
+            <h3 style="margin:0;">Crisis Management Plans = {{ crisis_plan_rows|length }}</h3>
+            <a class="btn small" href="{{ url_for('crisis_plan_new') }}">+ New Plan</a>
+        </div>
+        {% if crisis_plan_rows %}
+        <table class="compact">
+            <tr><th>Entity</th><th>Version</th></tr>
+            {% for p in crisis_plan_rows %}
+            <tr>
+                <td><a href="{{ url_for('crisis_plan_detail', plan_id=p.id) }}">{{ p.entity_name }}</a></td>
+                <td>{{ p.current_version or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">No Crisis Management Plans yet. <a href="{{ url_for('crisis_plan_new') }}">Create the first one</a>.</p>
+        {% endif %}
+    </div>
+
+    <div class="card dashboard-card">
+        <div class="page-header" style="margin-bottom: 10px;">
+            <h3 style="margin:0;">Test &amp; Exercise = {{ exercise_rows|length }}</h3>
+            <a class="btn small secondary" href="{{ url_for('test_exercises_list') }}">View All</a>
+        </div>
+        {% if exercise_rows %}
+        <table class="compact">
+            <tr><th>Site</th><th>Date</th><th>Successful</th></tr>
+            {% for e in exercise_rows[:5] %}
+            <tr>
+                <td><a href="{{ url_for('test_exercise_detail', exercise_id=e.id) }}">{{ e.site_name }}</a></td>
+                <td>{{ e.test_date or '-' }}</td>
+                <td>{{ e.test_successful or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">No Test &amp; Exercise records yet. <a href="{{ url_for('test_exercises_list') }}">Get started</a>.</p>
+        {% endif %}
+    </div>
+
+    <div class="card dashboard-card">
+        {% set status_badge = {'Open': 'critical', 'Monitoring': 'medium', 'Resolved': 'low', 'Closed': 'unrated'} %}
+        {% set open_incident_count = incident_rows|selectattr('status', 'in', ['Open', 'Monitoring'])|list|length %}
+        <div class="page-header" style="margin-bottom: 10px;">
+            <h3 style="margin:0;">Incidents = {{ incident_rows|length }}</h3>
+            <a class="btn small" href="{{ url_for('incident_new') }}">+ Log Incident</a>
+        </div>
+        {% if open_incident_count %}
+        <p class="muted" style="margin-bottom: 10px;">{{ open_incident_count }} open / being monitored.</p>
+        {% endif %}
+        {% if incident_rows %}
+        <div class="table-scroll">
+        <table class="compact incidents-table">
+            <colgroup>
+                <col>
+                <col style="width: 56px;">
+                <col style="width: 54px;">
+                <col style="width: 54px;">
+            </colgroup>
+            <tr><th>Title</th><th>Scope</th><th>Sev.</th><th>Status</th></tr>
+            {% for i in incident_rows[:5] %}
+            <tr>
+                <td class="wrap"><a href="{{ url_for('incident_detail', incident_id=i.id) }}" title="{{ i.title }}">{{ i.title }}</a></td>
+                <td>{{ i.scope }}</td>
+                <td><span class="badge {{ i.severity|lower }}">{{ i.severity }}</span></td>
+                <td><span class="badge {{ status_badge.get(i.status, 'unrated') }}">{{ i.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </table>
+        </div>
+        {% else %}
+        <p class="empty-state">No incidents logged yet. <a href="{{ url_for('incident_new') }}">Log the first one</a>.</p>
+        {% endif %}
+    </div>
+
+    <div class="card dashboard-card">
+        <div class="page-header" style="margin-bottom: 10px;">
+            <h3 style="margin:0;">Reporting</h3>
+            <a class="btn small" href="{{ url_for('reports_home') }}">View This Month</a>
+        </div>
+        <p class="muted" style="margin-bottom: 10px;">
+            A point-in-time Monthly Report covering Site Risk, BCP, BIA &amp; Crisis Management Plan
+            status, and Test &amp; Exercise activity.
+        </p>
+        <table class="compact">
+            <tr><th>Recent Reports</th></tr>
+            {% for m in recent_months %}
+            <tr><td><a href="{{ url_for('monthly_report', year=m.year, month=m.month) }}">{{ m.label }}</a></td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+{% endblock %}

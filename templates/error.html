@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Something Went Wrong | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Something Went Wrong</h2>
+</div>
+<div class="card">
+    <p class="empty-state">
+        An unexpected error occurred while processing your request. It has been logged for the
+        development team to investigate.<br>
+        Try going back and re-checking your input, or return to the <a href="{{ url_for('index') }}">dashboard</a>.
+    </p>
+</div>
+{% endblock %}

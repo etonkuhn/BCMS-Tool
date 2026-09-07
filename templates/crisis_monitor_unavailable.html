@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Crisis Monitor | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Crisis Monitor</h2>
+</div>
+<div class="card">
+    <p class="empty-state">
+        Crisis Monitor is unavailable: the Compliance SharePoint library isn't synced on this PC.<br>
+        Sync "General Compliance - Compliance Working Documents" in OneDrive, or set
+        <code>CRISIS_TRACKER_LIVE_PATH</code> in your <code>.env</code> file to point at your own copy
+        of <code>crisis-news-tracker.html</code>.
+    </p>
+    <p class="muted" style="text-align:center;">Expected path: <code>{{ path }}</code></p>
+</div>
+{% endblock %}

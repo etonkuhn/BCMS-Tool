@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ incident.title }} | Derivco BCM Tool{% endblock %}
+{% block content %}
+{% set status_badge = {'Open': 'critical', 'Monitoring': 'medium', 'Resolved': 'low', 'Closed': 'unrated'} %}
+
+<div class="page-header">
+    <h2>{{ incident.title }}</h2>
+    <div>
+        <a class="btn secondary small" href="{{ url_for('incident_edit', incident_id=incident.id) }}">Edit</a>
+        <a class="btn secondary small" href="{{ url_for('incidents_list') }}">Back to Incidents</a>
+        <form method="post" action="{{ url_for('incident_delete', incident_id=incident.id) }}" style="display:inline;" onsubmit="return confirm('Delete this incident? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn danger small" type="submit">Delete Incident</button>
+        </form>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Overview</h3>
+        <p style="margin-bottom:14px;">
+            <span class="badge scope">{{ incident.scope }}</span>
+            <span class="badge {{ incident.severity|lower }}">{{ incident.severity }}</span>
+            <span class="badge {{ status_badge.get(incident.status, 'unrated') }}">{{ incident.status }}</span>
+        </p>
+        <table class="compact">
+            <tr><td class="muted">Category</td><td>{{ incident.category or '-' }}</td></tr>
+            <tr><td class="muted">Affected Site(s)</td><td>{% if sites %}{% for s in sites %}<a href="{{ url_for('site_detail', site_id=s.id) }}">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}-{% endif %}</td></tr>
+            <tr><td class="muted">Reported By</td><td>{{ incident.reported_by or '-' }}</td></tr>
+            <tr><td class="muted">Reported Date</td><td>{{ incident.reported_at or '-' }}</td></tr>
+            <tr><td class="muted">Resolved Date</td><td>{{ incident.resolved_at or '-' }}</td></tr>
+            <tr><td class="muted">Crisis Plan Activated</td><td>{{ incident.crisis_plan_activated }}</td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <h3>Description</h3>
+        <p style="white-space: pre-line;">{{ incident.description or '-' }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Timeline of Updates</h3>
+    {% if updates %}
+    <table class="compact">
+        <tr><th style="width:160px;">Time</th><th>Update</th><th>Logged By</th><th></th></tr>
+        {% for u in updates %}
+        <tr>
+            <td>{{ u.update_time or '-' }}</td>
+            <td style="white-space: pre-line;">{{ u.update_text }}</td>
+            <td>{{ u.logged_by or '-' }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('incident_update_delete', incident_id=incident.id, update_id=u.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No updates logged yet.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('incident_update_new', incident_id=incident.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-2">
+            <input type="datetime-local" name="update_time">
+            <input type="text" name="logged_by" placeholder="Logged by">
+        </div>
+        <textarea name="update_text" placeholder="What happened / what was done" required style="margin-top:10px;"></textarea>
+        <div class="actions"><button class="btn small" type="submit">Add Update</button></div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Lessons Learned</h3>
+    <p style="white-space: pre-line;">{{ incident.lessons_learned or '-' }}</p>
+</div>
+
+{% endblock %}

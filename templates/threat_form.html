@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if threat else 'Add' }} Threat | {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Threat' if threat else 'Add Threat' }} &mdash; {{ site.name }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('threat_edit', site_id=site.id, threat_id=threat.id) if threat else url_for('threat_new', site_id=site.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-2">
+            <div>
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" required
+                       value="{{ threat.category if threat else '' }}"
+                       placeholder="e.g. Political, Utility Failure, Environmental">
+            </div>
+            <div>
+                <label for="likelihood_score">Likelihood</label>
+                <select id="likelihood_score" name="likelihood_score">
+                    {% for score, label in likelihood_labels.items() %}
+                    <option value="{{ score }}" {% if threat and threat.likelihood_score == score %}selected{% elif not threat and score == 3 %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <label for="description">Threat Description</label>
+        <input type="text" id="description" name="description" required value="{{ threat.description if threat else '' }}"
+               placeholder="e.g. Power outage - Electricity / power failure">
+
+        <label style="margin-top: 20px;">Impact Scores (1 = Negligible &mdash; 5 = Severe)</label>
+        <div class="row-5">
+            <div>
+                <label style="margin-top:6px;">Operational</label>
+                <select name="impact_operational">
+                    {% for score, label in impact_labels.items() %}
+                    <option value="{{ score }}" {% if threat and threat.impact_operational == score %}selected{% endif %}>{{ score }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="margin-top:6px;">Regulatory</label>
+                <select name="impact_regulatory">
+                    {% for score, label in impact_labels.items() %}
+                    <option value="{{ score }}" {% if threat and threat.impact_regulatory == score %}selected{% endif %}>{{ score }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="margin-top:6px;">Financial</label>
+                <select name="impact_financial">
+                    {% for score, label in impact_labels.items() %}
+                    <option value="{{ score }}" {% if threat and threat.impact_financial == score %}selected{% endif %}>{{ score }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="margin-top:6px;">Reputational</label>
+                <select name="impact_reputational">
+                    {% for score, label in impact_labels.items() %}
+                    <option value="{{ score }}" {% if threat and threat.impact_reputational == score %}selected{% endif %}>{{ score }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="margin-top:6px;">People</label>
+                <select name="impact_people">
+                    {% for score, label in impact_labels.items() %}
+                    <option value="{{ score }}" {% if threat and threat.impact_people == score %}selected{% endif %}>{{ score }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <p class="muted" style="margin-top:8px;">Impact Score is automatically taken as the highest of the five values above; Overall Risk Score = Likelihood &times; Impact Score.</p>
+
+        <label for="rto" style="margin-top: 20px;">Recovery Time Objective (RTO)</label>
+        <input type="text" id="rto" name="rto" value="{{ threat.rto if threat else '' }}" placeholder="e.g. 15min, 4 hrs, n/a">
+
+        <label for="recovery_strategy">Recovery Strategy</label>
+        <textarea id="recovery_strategy" name="recovery_strategy" placeholder="Steps taken to recover / respond">{{ threat.recovery_strategy if threat else '' }}</textarea>
+
+        <label for="assumptions_dependencies">Assumptions &amp; Dependencies</label>
+        <textarea id="assumptions_dependencies" name="assumptions_dependencies">{{ threat.assumptions_dependencies if threat else '' }}</textarea>
+
+        <div class="row-2">
+            <div>
+                <label for="internal_stakeholders">Internal Stakeholders</label>
+                <textarea id="internal_stakeholders" name="internal_stakeholders">{{ threat.internal_stakeholders if threat else '' }}</textarea>
+            </div>
+            <div>
+                <label for="external_stakeholders">External Stakeholders</label>
+                <textarea id="external_stakeholders" name="external_stakeholders">{{ threat.external_stakeholders if threat else '' }}</textarea>
+            </div>
+        </div>
+
+        <label for="actions">BCP Actions (detailed response steps, with owners &mdash; used by the site's Business Continuity Plan)</label>
+        <textarea id="actions" name="actions">{{ threat.actions if threat else '' }}</textarea>
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if threat else 'Add Threat' }}</button>
+            <a class="btn secondary" href="{{ url_for('site_detail', site_id=site.id) }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

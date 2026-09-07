@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if exercise else 'New' }} Test &amp; Exercise | {{ site.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Test & Exercise Record' if exercise else 'New Test & Exercise Record' }} &mdash; {{ site.name }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('test_exercise_edit', exercise_id=exercise.id) if exercise else url_for('test_exercise_new', site_id=site.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h4 style="color:#0a2540;">Mandate</h4>
+        <div class="row-2">
+            <div>
+                <label for="plan_name">Plan to be Tested</label>
+                <input type="text" id="plan_name" name="plan_name" value="{{ exercise.plan_name if exercise else site.name + ' BCP' }}">
+            </div>
+            <div>
+                <label for="test_date">Planned Date of Test</label>
+                <input type="date" id="test_date" name="test_date" value="{{ exercise.test_date if exercise else '' }}">
+            </div>
+        </div>
+        <div class="row-2">
+            <div>
+                <label for="test_facilitator">Test Facilitator</label>
+                <input type="text" id="test_facilitator" name="test_facilitator" value="{{ exercise.test_facilitator if exercise else '' }}">
+            </div>
+            <div>
+                <label for="plan_owner">Plan Owner</label>
+                <input type="text" id="plan_owner" name="plan_owner" value="{{ exercise.plan_owner if exercise else '' }}">
+            </div>
+        </div>
+        <div class="row-3">
+            <div>
+                <label for="change_control_no">Change Control No.</label>
+                <input type="text" id="change_control_no" name="change_control_no" value="{{ exercise.change_control_no if exercise else '' }}">
+            </div>
+            <div>
+                <label for="strategy_details_confirmed">Strategy Details Confirmed</label>
+                <select id="strategy_details_confirmed" name="strategy_details_confirmed">
+                    <option value="Yes" {% if exercise and exercise.strategy_details_confirmed == 'Yes' %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if exercise and exercise.strategy_details_confirmed == 'No' %}selected{% endif %}>No</option>
+                </select>
+            </div>
+            <div>
+                <label for="risk_level">Risk Level to Test the Plan</label>
+                <select id="risk_level" name="risk_level">
+                    <option value="High" {% if exercise and exercise.risk_level == 'High' %}selected{% endif %}>High</option>
+                    <option value="Medium" {% if exercise and exercise.risk_level == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="Low" {% if exercise and exercise.risk_level == 'Low' %}selected{% endif %}>Low</option>
+                </select>
+            </div>
+        </div>
+
+        <h4 style="color:#0a2540; margin-top:20px;">Method &amp; Scenario</h4>
+        <div class="row-3">
+            <div>
+                <label for="method_complexity">Complexity</label>
+                <select id="method_complexity" name="method_complexity">
+                    <option value="Low" {% if exercise and exercise.method_complexity == 'Low' %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if exercise and exercise.method_complexity == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if exercise and exercise.method_complexity == 'High' %}selected{% endif %}>High</option>
+                    <option value="Other" {% if exercise and exercise.method_complexity == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div>
+                <label for="method_type">Type</label>
+                <input type="text" id="method_type" name="method_type" value="{{ exercise.method_type if exercise else '' }}" placeholder="e.g. Recovery / Relocation of Resources &amp; Activities">
+            </div>
+            <div>
+                <label for="method_description">Description</label>
+                <input type="text" id="method_description" name="method_description" value="{{ exercise.method_description if exercise else '' }}">
+            </div>
+        </div>
+        <label for="scenario_notes">Scenario Notes</label>
+        <textarea id="scenario_notes" name="scenario_notes" placeholder="Context for the test, e.g. simulated conditions">{{ exercise.scenario_notes if exercise else '' }}</textarea>
+
+        <h4 style="color:#0a2540; margin-top:20px;">Results</h4>
+        <div class="row-3">
+            <div>
+                <label for="planned_strategy_followed">Planned Strategy Followed</label>
+                <select id="planned_strategy_followed" name="planned_strategy_followed">
+                    <option value="Yes" {% if exercise and exercise.planned_strategy_followed == 'Yes' %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if exercise and exercise.planned_strategy_followed == 'No' %}selected{% endif %}>No</option>
+                </select>
+            </div>
+            <div>
+                <label for="start_time">Start Time</label>
+                <input type="text" id="start_time" name="start_time" value="{{ exercise.start_time if exercise else '' }}" placeholder="e.g. 08:00">
+            </div>
+            <div>
+                <label for="end_time">End Time</label>
+                <input type="text" id="end_time" name="end_time" value="{{ exercise.end_time if exercise else '' }}" placeholder="e.g. 17:00">
+            </div>
+        </div>
+        <div class="row-3">
+            <div>
+                <label for="rto_met">RTO</label>
+                <input type="text" id="rto_met" name="rto_met" value="{{ exercise.rto_met if exercise else '' }}" placeholder="e.g. Met / NA">
+            </div>
+            <div>
+                <label for="test_level_achieved">Test Level Achieved</label>
+                <input type="text" id="test_level_achieved" name="test_level_achieved" value="{{ exercise.test_level_achieved if exercise else '' }}" placeholder="e.g. High">
+            </div>
+            <div>
+                <label for="test_successful">Test Successful</label>
+                <select id="test_successful" name="test_successful">
+                    <option value="Yes" {% if exercise and exercise.test_successful == 'Yes' %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if exercise and exercise.test_successful == 'No' %}selected{% endif %}>No</option>
+                </select>
+            </div>
+        </div>
+
+        <label for="lessons_learned_text">Lessons Learned / Observations</label>
+        <textarea id="lessons_learned_text" name="lessons_learned_text">{{ exercise.lessons_learned_text if exercise else '' }}</textarea>
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if exercise else 'Create Record' }}</button>
+            <a class="btn secondary" href="{{ url_for('test_exercise_detail', exercise_id=exercise.id) if exercise else url_for('site_detail', site_id=site.id) }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

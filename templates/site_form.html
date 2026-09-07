@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if site else 'New' }} Site | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Site' if site else 'New Site Risk Assessment' }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('site_edit', site_id=site.id) if site else url_for('site_new') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="name">Site Name</label>
+        <input type="text" id="name" name="name" required value="{{ site.name if site else '' }}" placeholder="e.g. Cape Town">
+
+        <label for="address">Site Details / Address</label>
+        <textarea id="address" name="address" placeholder="Full address / floor / precinct">{{ site.address if site else '' }}</textarea>
+
+        <div class="row-2">
+            <div>
+                <label for="is_production_site">Production Site</label>
+                <select id="is_production_site" name="is_production_site">
+                    <option value="No" {% if site and site.is_production_site == 'No' %}selected{% endif %}>No</option>
+                    <option value="Yes" {% if site and site.is_production_site == 'Yes' %}selected{% endif %}>Yes</option>
+                </select>
+            </div>
+            <div>
+                <label for="assessment_date">Assessment Date</label>
+                <input type="date" id="assessment_date" name="assessment_date" value="{{ site.assessment_date[:10] if site and site.assessment_date else '' }}">
+            </div>
+        </div>
+
+        <div class="row-2">
+            <label style="grid-column: span 1;">
+                Completed By
+                <input type="text" name="completed_by" value="{{ site.completed_by if site else '' }}">
+            </label>
+            <label style="grid-column: span 1;">
+                Participants
+                <input type="text" name="participants" value="{{ site.participants if site else '' }}">
+            </label>
+        </div>
+
+        <label for="key_site_functions">Key Site Functions</label>
+        <textarea id="key_site_functions" name="key_site_functions" placeholder="One per line, e.g. Business Support, NOC, SOC">{{ site.key_site_functions if site else '' }}</textarea>
+
+        <label for="total_headcount">Total Headcount (optional &mdash; can also be derived from role breakdown)</label>
+        <input type="number" id="total_headcount" name="total_headcount" min="0" value="{{ site.total_headcount if site and site.total_headcount else '' }}">
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if site else 'Create Site' }}</button>
+            <a class="btn secondary" href="{{ url_for('site_detail', site_id=site.id) if site else url_for('sites_list') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}{{ plan.entity_name }} Crisis Management Plan | Derivco BCM Tool{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2>Crisis Management Plan: {{ plan.entity_name }}</h2>
+    <div>
+        <a class="btn secondary small" href="{{ url_for('crisis_plan_edit', plan_id=plan.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('crisis_plan_delete', plan_id=plan.id) }}" style="display:inline;" onsubmit="return confirm('Delete this Crisis Management Plan? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn danger small" type="submit">Delete Plan</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Purpose, Scope &amp; Objectives</h3>
+    <p style="white-space: pre-line;">{{ plan.purpose_scope_text or '-' }}</p>
+    <p class="muted" style="margin-top:12px;">Current Version: {{ plan.current_version or '-' }}</p>
+</div>
+
+<div class="card">
+    <h3>Revision History</h3>
+    {% if versions %}
+    <table class="compact">
+        <tr><th>Revision</th><th>Date</th><th>Changed By</th><th>Comments</th></tr>
+        {% for v in versions %}
+        <tr><td>{{ v.revision }}</td><td>{{ v.revision_date }}</td><td>{{ v.changed_by }}</td><td>{{ v.comments }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No revision history yet.</p>
+    {% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('crisis_version_new', plan_id=plan.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="revision" placeholder="Revision, e.g. V2.1" style="width:110px;">
+        <input type="date" name="revision_date">
+        <input type="text" name="changed_by" placeholder="Changed by" style="flex:1;">
+        <input type="text" name="comments" placeholder="Comments" style="flex:2;">
+        <button class="btn small" type="submit">Add</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Crisis Management Team &mdash; Contacts</h3>
+    {% if contacts %}
+    <div style="overflow-x:auto;">
+    <table class="compact">
+        <tr><th>Name</th><th>Role</th><th>Contact</th><th></th></tr>
+        {% for c in contacts %}
+        <tr>
+            <td>{{ c.name }}</td><td>{{ c.role }}</td>
+            <td>
+                {% if not c.contact_details %}
+                    <span class="muted">&mdash;</span>
+                {% elif c.contact_details|upper == 'TBA' %}
+                    <span class="badge unrated">TBA</span>
+                {% elif '@' in c.contact_details %}
+                    <a class="contact-link" href="mailto:{{ c.contact_details }}">&#9993; {{ c.contact_details }}</a>
+                {% elif c.contact_details[0] in '+0123456789' %}
+                    <a class="contact-link" href="tel:{{ c.contact_details|replace(' ', '') }}">&#9742; {{ c.contact_details }}</a>
+                {% else %}
+                    {{ c.contact_details }}
+                {% endif %}
+            </td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('crisis_contact_delete', plan_id=plan.id, contact_id=c.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No team contacts logged yet.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('crisis_contact_new', plan_id=plan.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-3">
+            <input type="text" name="name" placeholder="Name" required>
+            <input type="text" name="role" placeholder="Role">
+            <input type="text" name="contact_details" placeholder="Mobile / contact">
+        </div>
+        <div class="actions"><button class="btn small" type="submit">Add Contact</button></div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>CMT Roles &mdash; Responsibilities &amp; Authority</h3>
+    {% if roles %}
+    <table class="compact">
+        <tr><th>Role</th><th>Responsibilities During a Crisis</th><th>Key Authority</th><th></th></tr>
+        {% for r in roles %}
+        <tr>
+            <td>{{ r.role }}</td><td>{{ r.responsibilities }}</td><td>{{ r.key_authority }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('crisis_role_delete', plan_id=plan.id, role_id=r.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No role authorities logged yet.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('crisis_role_new', plan_id=plan.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="role" placeholder="Role, e.g. Chief Technology Officer" required>
+        <div class="row-2" style="margin-top:10px;">
+            <textarea name="responsibilities" placeholder="Responsibilities during a crisis"></textarea>
+            <textarea name="key_authority" placeholder="Key authority"></textarea>
+        </div>
+        <div class="actions"><button class="btn small" type="submit">Add Role</button></div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Who Can Activate the Plan &amp; CMT Priorities</h3>
+    {% if plan.activation_text %}{{ plan.activation_text|richtext }}{% else %}<p class="muted">-</p>{% endif %}
+</div>
+
+<div class="card">
+    <h3>Information Sharing &amp; Coordination</h3>
+    {% if plan.information_sharing_text %}{{ plan.information_sharing_text|richtext }}{% else %}<p class="muted">-</p>{% endif %}
+</div>
+
+<div class="card">
+    <div class="page-header" style="margin-bottom: 12px;">
+        <h3 style="margin:0;">Specific Crisis Event Response &amp; Initial Action Examples</h3>
+    </div>
+    {% if scenarios %}
+    <div style="overflow-x:auto;">
+    <table class="compact">
+        <tr><th style="width:220px;">Scenario</th><th>Initial Actions</th><th></th></tr>
+        {% for s in scenarios %}
+        <tr>
+            <td>{{ s.scenario }}</td>
+            <td style="white-space: pre-line;">{{ s.initial_actions }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('crisis_scenario_delete', plan_id=plan.id, scenario_id=s.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No scenario playbook entries yet.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('crisis_scenario_new', plan_id=plan.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="scenario" placeholder="Scenario, e.g. Cyber Incident / Ransomware / Data Breach" required>
+        <textarea name="initial_actions" placeholder="Initial actions (one per line)" style="margin-top:10px;"></textarea>
+        <div class="actions"><button class="btn small" type="submit">Add Scenario</button></div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Initial Actions for All Unaffected Employees</h3>
+    <p style="white-space: pre-line;">{{ plan.unaffected_employees_text or '-' }}</p>
+</div>
+
+<div class="card">
+    <h3>Crisis Event Close &amp; Post Event Evaluation</h3>
+    <p style="white-space: pre-line;">{{ plan.close_evaluation_text or '-' }}</p>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Severity Assessment Guideline</h3>
+        {% if severity_levels %}
+        <table class="compact">
+            <tr><th>P-Level</th><th>Response Posture</th><th></th></tr>
+            {% for sl in severity_levels %}
+            {% set level_word = sl.p_level.rsplit('-', 1)[-1].strip().lower() %}
+            <tr>
+                <td><span class="badge {{ level_word }}">{{ sl.p_level }}</span></td><td>{{ sl.response_posture }}</td>
+                <td class="actions-cell">
+                    <form method="post" action="{{ url_for('crisis_severity_delete', plan_id=plan.id, severity_id=sl.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn small danger" type="submit">Del</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted" style="margin-bottom: 12px;">No severity levels logged yet.</p>
+        {% endif %}
+        <form class="stacked" method="post" action="{{ url_for('crisis_severity_new', plan_id=plan.id) }}" style="margin-top: 14px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="p_level" placeholder="e.g. P1 - Critical">
+            <textarea name="response_posture" placeholder="Response posture" style="margin-top:10px;"></textarea>
+            <div class="actions"><button class="btn small" type="submit">Add</button></div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Definitions</h3>
+        {% if definitions %}
+        <table class="compact">
+            <tr><th style="width:110px;">Term</th><th>Definition</th><th></th></tr>
+            {% for d in definitions %}
+            <tr>
+                <td>{{ d.term }}</td><td>{{ d.definition }}</td>
+                <td class="actions-cell">
+                    <form method="post" action="{{ url_for('crisis_definition_delete', plan_id=plan.id, definition_id=d.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn small danger" type="submit">Del</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted" style="margin-bottom: 12px;">No definitions logged yet.</p>
+        {% endif %}
+        <form class="inline-form" method="post" action="{{ url_for('crisis_definition_new', plan_id=plan.id) }}" style="margin-top: 14px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="term" placeholder="Term, e.g. AAR" style="width:110px;" required>
+            <input type="text" name="definition" placeholder="Definition" style="flex:1;">
+            <button class="btn small" type="submit">Add</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Appendix D &mdash; Branding &amp; Communications Guidance</h3>
+    <p style="white-space: pre-line;">{{ plan.branding_guidance_text or '-' }}</p>
+</div>
+
+<div class="card">
+    <h3>Ownership, Review &amp; Approval</h3>
+    <table class="compact">
+        <tr><td class="muted" style="width:120px;">Ownership</td><td>{{ plan.ownership_text or '-' }}</td></tr>
+        <tr><td class="muted">Review</td><td>{{ plan.review_text or '-' }}</td></tr>
+        <tr><td class="muted">Approval</td><td>{{ plan.approval_text or '-' }}</td></tr>
+    </table>
+</div>
+
+{% endblock %}

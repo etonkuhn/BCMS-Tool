@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Business Impact Analyses | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Business Impact Analyses</h2>
+    <a class="btn" href="{{ url_for('bia_new') }}">+ New BIA</a>
+</div>
+<div class="card">
+    {% if rows %}
+    <table>
+        <tr><th>Entity</th><th>Template Version</th><th>Confidentiality</th><th>Critical Processes</th><th></th></tr>
+        {% for b in rows %}
+        <tr>
+            <td><a href="{{ url_for('bia_detail', bia_id=b.id) }}">{{ b.entity_name }}</a></td>
+            <td>{{ b.template_version or '-' }}</td>
+            <td>{{ b.confidentiality }}</td>
+            <td>{{ b.process_count }}</td>
+            <td class="actions-cell"><a class="btn small secondary" href="{{ url_for('bia_detail', bia_id=b.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No BIAs yet. <a href="{{ url_for('bia_new') }}">Create the first one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

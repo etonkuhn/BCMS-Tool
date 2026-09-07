@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Site Risk Assessments | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Site Risk Assessments</h2>
+    <a class="btn" href="{{ url_for('site_new') }}">+ New Site</a>
+</div>
+<div class="card">
+    {% if summaries %}
+    <table>
+        <tr><th>Site</th><th>Production Site</th><th>Threats Logged</th><th>Overall Rating</th><th>Assessment Date</th><th></th></tr>
+        {% for s in summaries %}
+        <tr>
+            <td><a href="{{ url_for('site_detail', site_id=s.site.id) }}">{{ s.site.name }}</a></td>
+            <td>{{ s.site.is_production_site }}</td>
+            <td>{{ s.threat_count }}</td>
+            <td>{% if s.rating %}<span class="badge {{ s.rating|lower }}">{{ s.rating }}</span>{% else %}<span class="muted">Not assessed</span>{% endif %}</td>
+            <td>{{ s.site.assessment_date or '-' }}</td>
+            <td class="actions-cell"><a class="btn small secondary" href="{{ url_for('site_detail', site_id=s.site.id) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No sites yet. <a href="{{ url_for('site_new') }}">Create the first one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if plan else 'New' }} Crisis Management Plan | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Crisis Management Plan' if plan else 'New Crisis Management Plan' }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('crisis_plan_edit', plan_id=plan.id) if plan else url_for('crisis_plan_new') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-2">
+            <div>
+                <label for="entity_name">Entity Name</label>
+                <input type="text" id="entity_name" name="entity_name" required value="{{ plan.entity_name if plan else '' }}" placeholder="e.g. Derivco Holdings Ltd.">
+            </div>
+            <div>
+                <label for="current_version">Current Version</label>
+                <input type="text" id="current_version" name="current_version" value="{{ plan.current_version if plan else '' }}" placeholder="e.g. V2.0">
+            </div>
+        </div>
+
+        <label for="purpose_scope_text">Purpose, Scope &amp; Objectives</label>
+        <textarea id="purpose_scope_text" name="purpose_scope_text" placeholder="What this plan covers and the outcomes it is designed to achieve">{{ plan.purpose_scope_text if plan else '' }}</textarea>
+
+        <label for="activation_text">Who Can Activate the Plan &amp; CMT Priorities</label>
+        <textarea id="activation_text" name="activation_text" placeholder="Activation steps and CMT priorities on activation">{{ plan.activation_text if plan else '' }}</textarea>
+
+        <label for="information_sharing_text">Information Sharing &amp; Coordination</label>
+        <textarea id="information_sharing_text" name="information_sharing_text" placeholder="Communication channels and confidentiality rules">{{ plan.information_sharing_text if plan else '' }}</textarea>
+
+        <label for="unaffected_employees_text">Initial Actions for All Unaffected Employees</label>
+        <textarea id="unaffected_employees_text" name="unaffected_employees_text">{{ plan.unaffected_employees_text if plan else '' }}</textarea>
+
+        <label for="close_evaluation_text">Crisis Event Close &amp; Post Event Evaluation</label>
+        <textarea id="close_evaluation_text" name="close_evaluation_text">{{ plan.close_evaluation_text if plan else '' }}</textarea>
+
+        <div class="row-3">
+            <div>
+                <label for="ownership_text">Ownership</label>
+                <textarea id="ownership_text" name="ownership_text">{{ plan.ownership_text if plan else '' }}</textarea>
+            </div>
+            <div>
+                <label for="review_text">Review</label>
+                <textarea id="review_text" name="review_text">{{ plan.review_text if plan else '' }}</textarea>
+            </div>
+            <div>
+                <label for="approval_text">Approval</label>
+                <textarea id="approval_text" name="approval_text">{{ plan.approval_text if plan else '' }}</textarea>
+            </div>
+        </div>
+
+        <label for="branding_guidance_text">Appendix D &mdash; Branding &amp; Communications Guidance</label>
+        <textarea id="branding_guidance_text" name="branding_guidance_text" placeholder="Principles for external/crisis communications">{{ plan.branding_guidance_text if plan else '' }}</textarea>
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if plan else 'Create Plan' }}</button>
+            <a class="btn secondary" href="{{ url_for('crisis_plan_detail', plan_id=plan.id) if plan else url_for('crisis_plans_list') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

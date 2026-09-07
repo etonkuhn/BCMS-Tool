@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Derivco BCM Tool{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="brand">
+            <div class="brand-title">
+                <img src="{{ url_for('static', filename='derivco-logo.png') }}" alt="Derivco" class="logo">
+            </div>
+            <h1>BCM Tool</h1>
+            <nav>
+                <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">Dashboard</a>
+                <a href="{{ url_for('sites_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('site') else '' }}">Site Risk Assessments</a>
+                <a href="{{ url_for('bias_list') }}" class="{{ 'active' if request.endpoint and (request.endpoint.startswith('bia') or request.endpoint.startswith('process') or request.endpoint.startswith('stakeholder') or request.endpoint.startswith('version')) else '' }}">Business Impact Analyses</a>
+                <a href="{{ url_for('bcps_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('bcp') else '' }}">Business Continuity Plans</a>
+                <a href="{{ url_for('crisis_plans_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('crisis') and request.endpoint != 'crisis_monitor' else '' }}">Crisis Management Plans</a>
+                <a href="{{ url_for('test_exercises_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('test_exercise') else '' }}">Test &amp; Exercise</a>
+                <a href="{{ url_for('incidents_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('incident') else '' }}">Incidents</a>
+                <a href="{{ url_for('crisis_monitor') }}" class="{{ 'active' if request.endpoint == 'crisis_monitor' else '' }}">Crisis Monitor</a>
+                <a href="{{ url_for('governance_home') }}" class="{{ 'active' if request.endpoint == 'governance_home' else '' }}">Governance &amp; Assurance</a>
+                <a href="{{ url_for('reports_home') }}" class="{{ 'active' if request.endpoint and (request.endpoint == 'reports_home' or request.endpoint == 'monthly_report') else '' }}">Reporting</a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>Derivco BCM Tool &mdash; local build &middot; Site Risk Assessment, BIA, BCP &amp; Crisis Management</footer>
+</div>
+</body>
+</html>

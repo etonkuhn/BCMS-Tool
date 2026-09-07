@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if process else 'Add' }} Process | {{ bia.entity_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Critical Process' if process else 'Add Critical Process' }} &mdash; {{ bia.entity_name }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('process_edit', bia_id=bia.id, process_id=process.id) if process else url_for('process_new', bia_id=bia.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-2">
+            <div>
+                <label for="business_unit">Business Unit</label>
+                <input type="text" id="business_unit" name="business_unit" required value="{{ process.business_unit if process else '' }}" placeholder="e.g. Finance">
+            </div>
+            <div>
+                <label for="process_owner">Process Owner</label>
+                <input type="text" id="process_owner" name="process_owner" value="{{ process.process_owner if process else '' }}" placeholder="e.g. Head of Finance">
+            </div>
+        </div>
+
+        <label for="process_name">Critical Process / Activity</label>
+        <input type="text" id="process_name" name="process_name" required value="{{ process.process_name if process else '' }}" placeholder="e.g. Customer Billing">
+
+        <div class="row-3">
+            <div>
+                <label for="rto">RTO</label>
+                <input type="text" id="rto" name="rto" value="{{ process.rto if process else '' }}" placeholder="e.g. 2 Hours">
+            </div>
+            <div>
+                <label for="rpo">RPO</label>
+                <input type="text" id="rpo" name="rpo" value="{{ process.rpo if process else '' }}" placeholder="e.g. 0">
+            </div>
+            <div>
+                <label for="mtpd">MTPD</label>
+                <input type="text" id="mtpd" name="mtpd" value="{{ process.mtpd if process else '' }}" placeholder="e.g. 1 Day">
+            </div>
+        </div>
+
+        <label for="recovery_strategy_summary">Recovery Strategy Summary</label>
+        <textarea id="recovery_strategy_summary" name="recovery_strategy_summary">{{ process.recovery_strategy_summary if process else '' }}</textarea>
+
+        <div class="row-2">
+            <div>
+                <label for="internal_dependencies">Internal Dependencies</label>
+                <textarea id="internal_dependencies" name="internal_dependencies">{{ process.internal_dependencies if process else '' }}</textarea>
+            </div>
+            <div>
+                <label for="external_dependencies">External Dependencies</label>
+                <textarea id="external_dependencies" name="external_dependencies">{{ process.external_dependencies if process else '' }}</textarea>
+            </div>
+        </div>
+
+        <label for="critical_time_frames">Critical Time Frames</label>
+        <input type="text" id="critical_time_frames" name="critical_time_frames" value="{{ process.critical_time_frames if process else '' }}" placeholder="e.g. Daily, Monthly, 24x7">
+
+        <label for="critical_systems">Critical Applications / Systems (comma-separated)</label>
+        <textarea id="critical_systems" name="critical_systems" list="systems-list" placeholder="e.g. Microsoft 365, Business Central, Cognos">{{ process.critical_systems if process else '' }}</textarea>
+        <datalist id="systems-list">
+            {% for s in systems %}<option value="{{ s.name }}">{% endfor %}
+        </datalist>
+
+        <div class="row-2">
+            <div>
+                <label for="system_owners">System Owners</label>
+                <input type="text" id="system_owners" name="system_owners" value="{{ process.system_owners if process else '' }}" placeholder="e.g. IT">
+            </div>
+            <div>
+                <label for="wfh_capability">Work-From-Home Capability</label>
+                <select id="wfh_capability" name="wfh_capability">
+                    <option value="Yes" {% if process and process.wfh_capability == 'Yes' %}selected{% endif %}>Yes</option>
+                    <option value="Partial" {% if process and process.wfh_capability == 'Partial' %}selected{% endif %}>Partial</option>
+                    <option value="No" {% if process and process.wfh_capability == 'No' %}selected{% endif %}>No</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if process else 'Add Process' }}</button>
+            <a class="btn secondary" href="{{ url_for('bia_detail', bia_id=bia.id) }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

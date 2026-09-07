@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Test &amp; Exercise | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Test &amp; Exercise</h2>
+</div>
+
+{% if untested_sites %}
+<div class="card">
+    <h3>Sites Not Yet Tested</h3>
+    <table class="compact">
+        <tr><th>Site</th><th></th></tr>
+        {% for s in untested_sites %}
+        <tr>
+            <td>{{ s.name }}</td>
+            <td class="actions-cell"><a class="btn small" href="{{ url_for('test_exercise_new', site_id=s.id) }}">+ New Test &amp; Exercise</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Exercise History</h3>
+    {% if rows %}
+    <table>
+        <tr><th>Site</th><th>Test Date</th><th>Plan Tested</th><th>Risk Level</th><th>Successful</th><th></th></tr>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.site_name }}</td>
+            <td>{{ r.test_date or '-' }}</td>
+            <td>{{ r.plan_name or '-' }}</td>
+            <td>{{ r.risk_level or '-' }}</td>
+            <td>
+                {% if r.test_successful == 'Yes' %}<span class="badge low">Yes</span>
+                {% elif r.test_successful == 'No' %}<span class="badge critical">No</span>
+                {% else %}<span class="muted">{{ r.test_successful or '-' }}</span>{% endif %}
+            </td>
+            <td class="actions-cell">
+                <a class="btn small secondary" href="{{ url_for('test_exercise_detail', exercise_id=r.id) }}">Open</a>
+                <a class="btn small" href="{{ url_for('test_exercise_new', site_id=r.site_id) }}">+ New</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No Test &amp; Exercise records yet.
+        {% if untested_sites %}Pick a site above to get started.{% else %}<a href="{{ url_for('site_new') }}">Create a site</a> first.{% endif %}
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

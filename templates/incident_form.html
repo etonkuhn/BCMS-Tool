@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if incident else 'Log' }} Incident | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Incident' if incident else 'Log New Incident' }}</h2>
+</div>
+<div class="card">
+    <form class="stacked" method="post" action="{{ url_for('incident_edit', incident_id=incident.id) if incident else url_for('incident_new') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" required value="{{ incident.title if incident else '' }}" placeholder="Short summary, e.g. Power outage - Cape Town office">
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" placeholder="What happened, impact, and immediate response">{{ incident.description if incident else '' }}</textarea>
+
+        <div class="row-3">
+            <div>
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" value="{{ incident.category if incident else '' }}" placeholder="e.g. Utility Failure, Cyber, Political">
+            </div>
+            <div>
+                <label for="scope">Scope</label>
+                <select id="scope" name="scope">
+                    <option value="Site" {% if incident and incident.scope == 'Site' %}selected{% endif %}>Site</option>
+                    <option value="Multi-Site" {% if incident and incident.scope == 'Multi-Site' %}selected{% endif %}>Multi-Site</option>
+                    <option value="Crisis" {% if incident and incident.scope == 'Crisis' %}selected{% endif %}>Crisis</option>
+                </select>
+            </div>
+            <div>
+                <label for="severity">Severity</label>
+                <select id="severity" name="severity">
+                    <option value="Low" {% if incident and incident.severity == 'Low' %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if not incident or incident.severity == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if incident and incident.severity == 'High' %}selected{% endif %}>High</option>
+                    <option value="Critical" {% if incident and incident.severity == 'Critical' %}selected{% endif %}>Critical</option>
+                </select>
+            </div>
+        </div>
+
+        <label>Affected Site(s)</label>
+        <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:8px;">
+            {% for s in sites %}
+            <label style="display:flex; align-items:center; gap:6px; font-weight:500; font-size:0.92em; margin:0;">
+                <input type="checkbox" name="site_ids" value="{{ s.id }}" style="width:auto;" {% if s.id in selected_site_ids %}checked{% endif %}>
+                {{ s.name }}
+            </label>
+            {% endfor %}
+        </div>
+        {% if not sites %}
+        <p class="muted">No sites exist yet - <a href="{{ url_for('site_new') }}">create one</a> first if this incident affects a specific site.</p>
+        {% endif %}
+
+        <div class="row-3" style="margin-top:20px;">
+            <div>
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="Open" {% if not incident or incident.status == 'Open' %}selected{% endif %}>Open</option>
+                    <option value="Monitoring" {% if incident and incident.status == 'Monitoring' %}selected{% endif %}>Monitoring</option>
+                    <option value="Resolved" {% if incident and incident.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                    <option value="Closed" {% if incident and incident.status == 'Closed' %}selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div>
+                <label for="crisis_plan_activated">Crisis Management Plan Activated</label>
+                <select id="crisis_plan_activated" name="crisis_plan_activated">
+                    <option value="No" {% if not incident or incident.crisis_plan_activated == 'No' %}selected{% endif %}>No</option>
+                    <option value="Yes" {% if incident and incident.crisis_plan_activated == 'Yes' %}selected{% endif %}>Yes</option>
+                </select>
+            </div>
+            <div>
+                <label for="reported_by">Reported By</label>
+                <input type="text" id="reported_by" name="reported_by" value="{{ incident.reported_by if incident else '' }}">
+            </div>
+        </div>
+
+        <div class="row-2">
+            <div>
+                <label for="reported_at">Reported Date</label>
+                <input type="date" id="reported_at" name="reported_at" value="{{ incident.reported_at if incident else '' }}">
+            </div>
+            <div>
+                <label for="resolved_at">Resolved Date</label>
+                <input type="date" id="resolved_at" name="resolved_at" value="{{ incident.resolved_at if incident else '' }}">
+            </div>
+        </div>
+
+        <label for="lessons_learned">Lessons Learned</label>
+        <textarea id="lessons_learned" name="lessons_learned" placeholder="Post-incident review notes, once resolved">{{ incident.lessons_learned if incident else '' }}</textarea>
+
+        <div class="actions">
+            <button class="btn" type="submit">{{ 'Save Changes' if incident else 'Log Incident' }}</button>
+            <a class="btn secondary" href="{{ url_for('incident_detail', incident_id=incident.id) if incident else url_for('incidents_list') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

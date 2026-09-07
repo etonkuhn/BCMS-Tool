@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Monthly Report: {{ month_name }} {{ year }} | Derivco BCM Tool{% endblock %}
+{% block content %}
+
+<div class="report-header">
+    <h2>Monthly BCM Report &mdash; {{ month_name }} {{ year }}</h2>
+    <div class="report-nav no-print">
+        <a class="btn small secondary" href="{{ url_for('monthly_report', year=prev_year, month=prev_month) }}">&larr; Prev Month</a>
+        <a class="btn small secondary" href="{{ url_for('monthly_report', year=next_year, month=next_month) }}">Next Month &rarr;</a>
+        <button class="btn small" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+</div>
+<p class="report-meta">Generated {{ generated_at.strftime('%d %B %Y') }} &mdash; a point-in-time snapshot of current BCM data, not filtered to transactions within the month shown.</p>
+
+<div class="card">
+    <div class="grid-3">
+        <div class="stat">
+            <div class="num">{{ site_summaries|length }}</div>
+            <div class="label">Sites</div>
+        </div>
+        <div class="stat">
+            <div class="num">{{ high_critical_count }}</div>
+            <div class="label">Sites Rated High / Critical</div>
+        </div>
+        <div class="stat">
+            <div class="num">{{ bcp_missing_count }}</div>
+            <div class="label">Sites Without a BCP</div>
+        </div>
+    </div>
+</div>
+
+<h3 class="report-section-title">Site Risk Assessment Summary</h3>
+<div class="card">
+    {% if site_summaries %}
+    <table class="compact">
+        <tr><th>Site</th><th>Overall Rating</th><th>Threats Logged</th><th>Last Assessment Date</th></tr>
+        {% for s in site_summaries %}
+        <tr>
+            <td><a href="{{ url_for('site_detail', site_id=s.site.id) }}">{{ s.site.name }}</a></td>
+            <td>{% if s.rating %}<span class="badge {{ s.rating|lower }}">{{ s.rating }}</span>{% else %}<span class="muted">Not assessed</span>{% endif %}</td>
+            <td>{{ s.threat_count }}</td>
+            <td>{{ s.site.assessment_date or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No sites logged yet.</p>
+    {% endif %}
+</div>
+
+<h3 class="report-section-title">Business Continuity Plan Status</h3>
+<div class="card">
+    {% if bcp_rows %}
+    <table class="compact">
+        <tr><th>Site</th><th>Status</th><th>Current Version</th><th>Last Updated</th></tr>
+        {% for r in bcp_rows %}
+        <tr>
+            <td>{{ r.site_name }}</td>
+            <td>{% if r.bcp_id %}<span class="badge low">Created</span>{% else %}<span class="badge unrated">Not Started</span>{% endif %}</td>
+            <td>{{ r.current_version or '-' }}</td>
+            <td>{{ r.updated_at[:10] if r.updated_at else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No sites logged yet.</p>
+    {% endif %}
+</div>
+
+<h3 class="report-section-title">BIA &amp; Crisis Management Plan Status</h3>
+<div class="grid-2">
+    <div class="card">
+        <h4 style="color:#0a2540; margin-bottom:12px;">Business Impact Analyses</h4>
+        {% if bia_rows %}
+        <table class="compact">
+            <tr><th>Entity</th><th>Version</th><th>Processes</th><th>Missing RTO</th></tr>
+            {% for b in bia_rows %}
+            <tr>
+                <td><a href="{{ url_for('bia_detail', bia_id=b.id) }}">{{ b.entity_name }}</a></td>
+                <td>{{ b.template_version or '-' }}</td>
+                <td>{{ b.process_count }}</td>
+                <td>{% if b.missing_rto_count %}<span class="badge medium">{{ b.missing_rto_count }}</span>{% else %}0{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">No BIAs logged yet.</p>
+        {% endif %}
+    </div>
+    <div class="card">
+        <h4 style="color:#0a2540; margin-bottom:12px;">Crisis Management Plans</h4>
+        {% if crisis_plan_rows %}
+        <table class="compact">
+            <tr><th>Entity</th><th>Version</th><th>Latest Revision</th></tr>
+            {% for p in crisis_plan_rows %}
+            <tr>
+                <td><a href="{{ url_for('crisis_plan_detail', plan_id=p.id) }}">{{ p.entity_name }}</a></td>
+                <td>{{ p.current_version or '-' }}</td>
+                <td>{{ p.latest_revision or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty-state">No Crisis Management Plans logged yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<h3 class="report-section-title">Test &amp; Exercise Activity</h3>
+<div class="card">
+    {% if exercise_rows %}
+    <table class="compact">
+        <tr><th>Site</th><th>Test Date</th><th>Plan Tested</th><th>Risk Level</th><th>Successful</th></tr>
+        {% for e in exercise_rows %}
+        <tr>
+            <td><a href="{{ url_for('test_exercise_detail', exercise_id=e.id) }}">{{ e.site_name }}</a></td>
+            <td>{{ e.test_date or '-' }}</td>
+            <td>{{ e.plan_name or '-' }}</td>
+            <td>{{ e.risk_level or '-' }}</td>
+            <td>
+                {% if e.test_successful == 'Yes' %}<span class="badge low">Yes</span>
+                {% elif e.test_successful == 'No' %}<span class="badge critical">No</span>
+                {% else %}<span class="muted">{{ e.test_successful or '-' }}</span>{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No Test &amp; Exercise records logged yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h4 style="color:#0a2540; margin-bottom:12px;">Follow-up Actions Log</h4>
+    {% if action_rows %}
+    <table class="compact">
+        <tr><th>Site</th><th>Test Date</th><th>Description</th><th>Remediate Action</th><th>Responsible</th><th>Due Date</th></tr>
+        {% for a in action_rows %}
+        <tr>
+            <td>{{ a.site_name }}</td>
+            <td>{{ a.test_date or '-' }}</td>
+            <td>{{ a.description or '-' }}</td>
+            <td>{{ a.remediate_action or '-' }}</td>
+            <td>{{ a.responsible_person or '-' }}</td>
+            <td>{{ a.due_date or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No follow-up actions logged.</p>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Test &amp; Exercise: {{ site.name }} | Derivco BCM Tool{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2>Test &amp; Exercise &mdash; {{ site.name }} ({{ exercise.test_date or 'undated' }})</h2>
+    <div>
+        <a class="btn secondary small" href="{{ url_for('test_exercise_edit', exercise_id=exercise.id) }}">Edit</a>
+        <a class="btn secondary small" href="{{ url_for('site_detail', site_id=site.id) }}">Back to Site</a>
+        <form method="post" action="{{ url_for('test_exercise_delete', exercise_id=exercise.id) }}" style="display:inline;" onsubmit="return confirm('Delete this Test &amp; Exercise record? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn danger small" type="submit">Delete Record</button>
+        </form>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Mandate</h3>
+        <table class="compact">
+            <tr><td class="muted">Plan Tested</td><td>{{ exercise.plan_name or '-' }}</td></tr>
+            <tr><td class="muted">Planned Date</td><td>{{ exercise.test_date or '-' }}</td></tr>
+            <tr><td class="muted">Test Facilitator</td><td>{{ exercise.test_facilitator or '-' }}</td></tr>
+            <tr><td class="muted">Plan Owner</td><td>{{ exercise.plan_owner or '-' }}</td></tr>
+            <tr><td class="muted">Change Control No.</td><td>{{ exercise.change_control_no or '-' }}</td></tr>
+            <tr><td class="muted">Strategy Details Confirmed</td><td>{{ exercise.strategy_details_confirmed or '-' }}</td></tr>
+            <tr><td class="muted">Risk Level to Test</td><td>{{ exercise.risk_level or '-' }}</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Method &amp; Scenario</h3>
+        <table class="compact">
+            <tr><td class="muted">Complexity</td><td>{{ exercise.method_complexity or '-' }}</td></tr>
+            <tr><td class="muted">Type</td><td>{{ exercise.method_type or '-' }}</td></tr>
+            <tr><td class="muted">Description</td><td>{{ exercise.method_description or '-' }}</td></tr>
+        </table>
+        <p class="muted" style="margin-top:12px; margin-bottom:4px;">Scenario Notes</p>
+        <p style="white-space: pre-line;">{{ exercise.scenario_notes or '-' }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Results</h3>
+    <div class="grid-3" style="margin-bottom:16px;">
+        <div class="stat">
+            <div class="num" style="font-size:1.3em;">{{ exercise.start_time or '-' }} &ndash; {{ exercise.end_time or '-' }}</div>
+            <div class="label">Start &ndash; End Time</div>
+        </div>
+        <div class="stat">
+            <div class="num" style="font-size:1.3em;">{{ exercise.test_level_achieved or '-' }}</div>
+            <div class="label">Test Level Achieved</div>
+        </div>
+        <div class="stat">
+            <div class="num">
+                {% if exercise.test_successful == 'Yes' %}<span class="badge low">Yes</span>
+                {% elif exercise.test_successful == 'No' %}<span class="badge critical">No</span>
+                {% else %}<span class="muted">{{ exercise.test_successful or '-' }}</span>{% endif %}
+            </div>
+            <div class="label">Test Successful</div>
+        </div>
+    </div>
+    <table class="compact">
+        <tr><td class="muted" style="width:220px;">Planned Strategy Followed</td><td>{{ exercise.planned_strategy_followed or '-' }}</td></tr>
+        <tr><td class="muted">RTO</td><td>{{ exercise.rto_met or '-' }}</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Attendance Register</h3>
+    {% if attendees %}
+    <table class="compact">
+        <tr><th>Name</th><th>Division / Department</th><th>Contact Number</th><th></th></tr>
+        {% for a in attendees %}
+        <tr>
+            <td>{{ a.name }}</td><td>{{ a.division }}</td><td>{{ a.contact_number }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('test_exercise_attendee_delete', exercise_id=exercise.id, attendee_id=a.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No attendees logged yet.</p>
+    {% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('test_exercise_attendee_new', exercise_id=exercise.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="name" placeholder="Name" required style="flex:1;">
+        <input type="text" name="division" placeholder="Division / Department" style="flex:1;">
+        <input type="text" name="contact_number" placeholder="Contact number" style="flex:1;">
+        <button class="btn small" type="submit">Add</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Lessons Learned / Observations</h3>
+    <p style="white-space: pre-line;">{{ exercise.lessons_learned_text or '-' }}</p>
+</div>
+
+<div class="card">
+    <h3>Follow-up Actions</h3>
+    {% if actions %}
+    <table class="compact">
+        <tr><th>Description</th><th>Remediate Action</th><th>Responsible Person</th><th>Date</th><th></th></tr>
+        {% for a in actions %}
+        <tr>
+            <td>{{ a.description }}</td><td>{{ a.remediate_action }}</td><td>{{ a.responsible_person }}</td><td>{{ a.due_date }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('test_exercise_action_delete', exercise_id=exercise.id, action_id=a.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No follow-up actions logged.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('test_exercise_action_new', exercise_id=exercise.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-2">
+            <textarea name="description" placeholder="Description"></textarea>
+            <textarea name="remediate_action" placeholder="Remediate action"></textarea>
+        </div>
+        <div class="row-2" style="margin-top:10px;">
+            <input type="text" name="responsible_person" placeholder="Responsible person">
+            <input type="date" name="due_date">
+        </div>
+        <div class="actions"><button class="btn small" type="submit">Add Action</button></div>
+    </form>
+</div>
+
+{% endblock %}

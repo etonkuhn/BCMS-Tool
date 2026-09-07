@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+{% block title %}BCP: {{ site.name }} | Derivco BCM Tool{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2>Business Continuity Plan: {{ site.name }}</h2>
+    <div>
+        <a class="btn secondary small" href="{{ url_for('bcp_edit', site_id=site.id) }}">Edit</a>
+        <a class="btn secondary small" href="{{ url_for('site_detail', site_id=site.id) }}">Back to Site</a>
+        <form method="post" action="{{ url_for('bcp_delete', site_id=site.id) }}" style="display:inline;" onsubmit="return confirm('Delete this BCP? This cannot be undone (the site\'s risk register is not affected).');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn danger small" type="submit">Delete BCP</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Scope &amp; Ownership</h3>
+    <p style="margin-bottom: 14px;">{{ bcp.scope_text or '-' }}</p>
+    <table class="compact">
+        <tr><td class="muted">Plan Owner</td><td>{{ bcp.plan_owner or '-' }}</td></tr>
+        <tr><td class="muted">Alternate Owner</td><td>{{ bcp.alternate_owner or '-' }}</td></tr>
+        <tr><td class="muted">Communication Channel</td><td>{{ bcp.communication_channel or '-' }}</td></tr>
+        <tr><td class="muted">Current Version</td><td>{{ bcp.current_version or '-' }}</td></tr>
+        <tr><td class="muted">Review &amp; Approval</td><td>{{ bcp.review_approval_text or '-' }}</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>BCP Pocket Guide &mdash; Quick Reference</h3>
+    <p class="muted" style="margin-bottom: 12px;">Fast, at-a-glance decision flow for the first minutes of an incident &mdash; see Managing an Incident below for the fuller task/owner breakdown.</p>
+    {% if pocket_guide_steps %}
+    <div style="overflow-x:auto;">
+    <table class="compact">
+        <tr><th style="width:160px;">Step</th><th>Guidance</th><th>Guidance</th><th></th></tr>
+        {% for s in pocket_guide_steps %}
+        <tr>
+            <td>
+                {% if s.step_label.startswith('STEP 1') %}<span class="pocket-step pocket-step-1">{{ s.step_label }}</span>
+                {% elif s.step_label.startswith('STEP 2') %}<span class="pocket-step pocket-step-2">{{ s.step_label }}</span>
+                {% elif s.step_label.startswith('STEP 3') %}<span class="pocket-step pocket-step-3">{{ s.step_label }}</span>
+                {% elif s.step_label.startswith('STEP 4') %}<span class="pocket-step pocket-step-4">{{ s.step_label }}</span>
+                {% elif s.step_label.startswith('STEP 5') %}<span class="pocket-step pocket-step-5">{{ s.step_label }}</span>
+                {% elif s.step_label.startswith('STEP 6') %}<span class="pocket-step pocket-step-6">{{ s.step_label }}</span>
+                {% else %}<strong>{{ s.step_label }}</strong>
+                {% endif %}
+            </td>
+            <td style="white-space: pre-line;">{{ s.left_text }}</td>
+            <td style="white-space: pre-line;">{{ s.right_text if s.right_text != s.left_text else '' }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('bcp_pocket_guide_step_delete', bcp_id=bcp.id, step_id=s.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No Pocket Guide steps logged yet &mdash; not every site's BCP includes one.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('bcp_pocket_guide_step_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="step_label" placeholder="Step, e.g. STEP 1 | SAFETY FIRST" required>
+        <div class="row-2" style="margin-top:10px;">
+            <textarea name="left_text" placeholder="Guidance (e.g. YES branch, or the only path)"></textarea>
+            <textarea name="right_text" placeholder="Guidance (e.g. NO branch) &mdash; leave blank if not applicable"></textarea>
+        </div>
+        <div class="actions"><button class="btn small" type="submit">Add Step</button></div>
+    </form>
+
+    <h4 style="margin: 22px 0 8px;">Incident Actions to be Followed</h4>
+    {% if incident_flow %}
+    <div style="overflow-x:auto;">
+    <table class="compact">
+        <tr><th style="width:110px;">Checkpoint</th><th>Event</th><th>Trigger</th><th>Process</th><th>Output</th><th></th></tr>
+        {% for f in incident_flow %}
+        <tr>
+            <td style="text-align:center;">
+                <span class="flow-checkpoint flow-{{ f.color }}">{{ f.checkpoint_label.rsplit(' ', 1)[0] }}<br>{{ f.checkpoint_label.rsplit(' ', 1)[1] }}</span>
+            </td>
+            <td>{{ f.event_text }}</td>
+            <td>{{ f.trigger_text }}</td>
+            <td style="white-space: pre-line;">{{ f.process_text }}</td>
+            <td>
+                {% for line in f.output_text.split('\n') %}
+                <span class="flow-output flow-{{ f.color }}-bg">{{ line }}</span>
+                {% endfor %}
+            </td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('bcp_incident_flow_delete', bcp_id=bcp.id, flow_id=f.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No incident action checkpoints logged yet.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('bcp_incident_flow_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-3">
+            <input type="text" name="checkpoint_label" placeholder="Checkpoint, e.g. Checkpoint 5" required>
+            <input type="text" name="event_text" placeholder="Event">
+            <select name="color">
+                <option value="blue">Blue</option>
+                <option value="pink">Pink</option>
+                <option value="orange">Orange</option>
+                <option value="green">Green</option>
+            </select>
+        </div>
+        <div class="row-2" style="margin-top:10px;">
+            <input type="text" name="trigger_text" placeholder="Trigger">
+            <textarea name="process_text" placeholder="Process"></textarea>
+        </div>
+        <textarea name="output_text" placeholder="Output (one item per line)" style="margin-top:10px;"></textarea>
+        <div class="actions"><button class="btn small" type="submit">Add Checkpoint</button></div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Revision History</h3>
+    {% if versions %}
+    <table class="compact">
+        <tr><th>Revision</th><th>Date</th><th>Changed By</th><th>Comments</th></tr>
+        {% for v in versions %}
+        <tr><td>{{ v.revision }}</td><td>{{ v.revision_date }}</td><td>{{ v.changed_by }}</td><td>{{ v.comments }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No revision history yet.</p>
+    {% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('bcp_version_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="revision" placeholder="Revision, e.g. 2.3" style="width:110px;">
+        <input type="date" name="revision_date">
+        <input type="text" name="changed_by" placeholder="Changed by" style="flex:1;">
+        <input type="text" name="comments" placeholder="Comments" style="flex:2;">
+        <button class="btn small" type="submit">Add</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Key Internal Contacts</h3>
+    {% if contacts %}
+    <table class="compact">
+        <tr><th>Team Member</th><th>Role</th><th>Contact Details</th><th></th></tr>
+        {% for c in contacts %}
+        <tr>
+            <td>{{ c.team_member }}</td><td>{{ c.role }}</td>
+            <td>
+                {% if not c.contact_details %}
+                    <span class="muted">&mdash;</span>
+                {% elif c.contact_details|upper == 'TBA' %}
+                    <span class="badge unrated">TBA</span>
+                {% elif '@' in c.contact_details %}
+                    <a class="contact-link" href="mailto:{{ c.contact_details }}">&#9993; {{ c.contact_details }}</a>
+                {% elif c.contact_details[0] in '+0123456789' %}
+                    <a class="contact-link" href="tel:{{ c.contact_details|replace(' ', '') }}">&#9742; {{ c.contact_details }}</a>
+                {% else %}
+                    {{ c.contact_details }}
+                {% endif %}
+            </td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('bcp_contact_delete', bcp_id=bcp.id, contact_id=c.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No contacts logged yet.</p>
+    {% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('bcp_contact_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="team_member" placeholder="Team member (name / initials)" required style="flex:1;">
+        <input type="text" name="role" placeholder="Role" style="flex:1;">
+        <input type="text" name="contact_details" placeholder="Contact details" style="flex:1;">
+        <button class="btn small" type="submit">Add</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Site Functions</h3>
+    {% if functions %}
+    <table class="compact">
+        <tr><th>Department</th><th>Functions</th><th></th></tr>
+        {% for f in functions %}
+        <tr>
+            <td>{{ f.department }}</td><td>{{ f.functions_text }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('bcp_function_delete', bcp_id=bcp.id, function_id=f.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No site functions logged yet.</p>
+    {% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('bcp_function_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="department" placeholder="Department" required style="flex:1;">
+        <input type="text" name="functions_text" placeholder="Functions (e.g. roles in this department)" style="flex:2;">
+        <button class="btn small" type="submit">Add</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Managing an Incident</h3>
+    <p class="muted" style="margin-bottom: 12px;">Critical agenda points / actions to be considered when an incident is declared, in order.</p>
+    {% if tasks %}
+    <table class="compact">
+        <tr><th style="width:50px;">Step</th><th>Task Description</th><th>Who</th><th></th></tr>
+        {% for t in tasks %}
+        <tr>
+            <td>{{ t.step_label }}</td>
+            <td style="white-space: pre-line;">{{ t.task_description }}</td>
+            <td>{{ t.who }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('bcp_task_delete', bcp_id=bcp.id, task_id=t.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No incident management tasks logged yet.</p>
+    {% endif %}
+    <form class="stacked" method="post" action="{{ url_for('bcp_task_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row-3">
+            <input type="text" name="step_label" placeholder="Step, e.g. 1.">
+            <input type="text" name="who" placeholder="Who (owner)">
+            <div></div>
+        </div>
+        <textarea name="task_description" placeholder="Task description" required style="margin-top:10px;"></textarea>
+        <div class="actions"><button class="btn small" type="submit">Add Task</button></div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="page-header" style="margin-bottom: 12px;">
+        <h3 style="margin:0;">Recovery Solutions &amp; Threat Analysis</h3>
+        <a class="btn small secondary" href="{{ url_for('site_detail', site_id=site.id) }}">Edit in Site Risk Register</a>
+    </div>
+    <p class="muted" style="margin-bottom: 12px;">
+        This is the site's Threat &amp; Risk Register (see the Site Risk Assessment) &mdash; the same data
+        the BIA/risk rating uses, so it only needs to be maintained in one place. Overall site rating:
+        {% if rating %}<span class="badge {{ rating|lower }}">{{ rating }}</span> (average {{ '%.1f'|format(avg) }}){% else %}<span class="muted">Not yet assessed</span>{% endif %}
+    </p>
+    {% if threats %}
+    <div style="overflow-x:auto;">
+    <table class="compact">
+        <tr><th>Category</th><th>Description</th><th>Overall Score</th><th>Rating</th><th>RTO</th><th>Recovery Strategy</th><th>Actions</th></tr>
+        {% for tv in threats %}
+        {% set t = tv.row %}
+        <tr>
+            <td>{{ t.category }}</td>
+            <td>{{ t.description }}</td>
+            <td><strong>{{ tv.overall_score }}</strong></td>
+            <td><span class="badge {{ tv.rating|lower }}">{{ tv.rating }}</span></td>
+            <td>{{ t.rto or '-' }}</td>
+            <td style="white-space: pre-line;">{{ t.recovery_strategy or '-' }}</td>
+            <td style="white-space: pre-line;">{{ t.actions or '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No threats logged yet. <a href="{{ url_for('threat_new', site_id=site.id) }}">Add the first one in the Site Risk Assessment</a>.</p>
+    {% endif %}
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>Key Supplier Contacts</h3>
+        {% set suppliers_only = suppliers|selectattr('category', 'equalto', 'Supplier')|list %}
+        {% if suppliers_only %}
+        <table class="compact">
+            <tr><th>Vendor</th><th>Service</th><th>Contact</th><th>Details</th><th></th></tr>
+            {% for s in suppliers_only %}
+            <tr>
+                <td style="white-space: pre-line;">{{ s.vendor }}</td><td>{{ s.service_type }}</td><td>{{ s.contact_person }}</td><td style="white-space: pre-line;">{{ s.contact_details }}</td>
+                <td class="actions-cell">
+                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn small danger" type="submit">Del</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted" style="margin-bottom: 12px;">No supplier contacts logged yet.</p>
+        {% endif %}
+        <form class="stacked" method="post" action="{{ url_for('bcp_supplier_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="category" value="Supplier">
+            <div class="row-2">
+                <input type="text" name="vendor" placeholder="Vendor" required>
+                <input type="text" name="service_type" placeholder="Service type">
+            </div>
+            <div class="row-2" style="margin-top:10px;">
+                <input type="text" name="contact_person" placeholder="Contact person">
+                <input type="text" name="contact_details" placeholder="Contact details">
+            </div>
+            <div class="actions"><button class="btn small" type="submit">Add</button></div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Emergency Services</h3>
+        {% set emergency_only = suppliers|selectattr('category', 'equalto', 'Emergency Service')|list %}
+        {% if emergency_only %}
+        <table class="compact">
+            <tr><th>Stakeholder</th><th>Contact Details</th><th></th></tr>
+            {% for s in emergency_only %}
+            <tr>
+                <td>{{ s.vendor }}</td><td style="white-space: pre-line;">{{ s.contact_details }}</td>
+                <td class="actions-cell">
+                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn small danger" type="submit">Del</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="muted" style="margin-bottom: 12px;">No emergency service contacts logged yet.</p>
+        {% endif %}
+        <form class="inline-form" method="post" action="{{ url_for('bcp_supplier_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="category" value="Emergency Service">
+            <input type="text" name="vendor" placeholder="Stakeholder name" required style="flex:1;">
+            <input type="text" name="contact_details" placeholder="Contact details" style="flex:1;">
+            <button class="btn small" type="submit">Add</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Abbreviations</h3>
+    {% if abbreviations %}
+    <table class="compact">
+        <tr><th style="width:120px;">Abbreviation</th><th>Meaning</th><th></th></tr>
+        {% for a in abbreviations %}
+        <tr>
+            <td>{{ a.abbreviation }}</td><td>{{ a.meaning }}</td>
+            <td class="actions-cell">
+                <form method="post" action="{{ url_for('bcp_abbreviation_delete', bcp_id=bcp.id, abbreviation_id=a.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="muted" style="margin-bottom: 12px;">No abbreviations logged yet.</p>
+    {% endif %}
+    <form class="inline-form" method="post" action="{{ url_for('bcp_abbreviation_new', bcp_id=bcp.id) }}" style="margin-top: 14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="abbreviation" placeholder="e.g. BCP" style="width:120px;" required>
+        <input type="text" name="meaning" placeholder="e.g. Business Continuity Plan" style="flex:1;">
+        <button class="btn small" type="submit">Add</button>
+    </form>
+</div>
+
+{% endblock %}

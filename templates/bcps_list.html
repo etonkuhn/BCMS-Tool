@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Business Continuity Plans | Derivco BCM Tool{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Business Continuity Plans</h2>
+</div>
+<div class="card">
+    {% if rows %}
+    <table>
+        <tr><th>Site</th><th>Status</th><th>Current Version</th><th>Plan Owner</th><th></th></tr>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.site_name }}</td>
+            <td>
+                {% if r.bcp_id %}<span class="badge low">Created</span>{% else %}<span class="badge unrated">Not Started</span>{% endif %}
+            </td>
+            <td>{{ r.current_version or '-' }}</td>
+            <td>{{ r.plan_owner or '-' }}</td>
+            <td class="actions-cell">
+                {% if r.bcp_id %}
+                <a class="btn small secondary" href="{{ url_for('bcp_detail', site_id=r.site_id) }}">Open BCP</a>
+                {% else %}
+                <a class="btn small" href="{{ url_for('bcp_new', site_id=r.site_id) }}">+ Create BCP</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty-state">No sites yet. <a href="{{ url_for('site_new') }}">Create a site</a> first &mdash; a BCP is built on top of a site's risk register.</p>
+    {% endif %}
+</div>
+{% endblock %}
