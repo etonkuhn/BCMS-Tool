@@ -195,6 +195,31 @@ python app.py
 
 Then open http://127.0.0.1:5000 in a browser. Stop the server with Ctrl+C.
 
+## Backups
+
+`bcm_tool.db` lives inside this OneDrive-synced folder, and OneDrive sync history is not a real
+backup (a bad write, delete, or ransomware event syncs to every device just as fast as a good one).
+`backup_db.py` copies `bcm_tool.db` to `%USERPROFILE%\BCM_Tool_Backups\` — a plain folder under the
+user profile root, outside both this OneDrive-synced tree and `%LOCALAPPDATA%` — as a timestamped
+file, using SQLite's online backup API so it's safe to run while the app is running. It keeps the
+most recent 30 backups and prunes older ones, logging each run to `backup.log` in that same folder.
+
+A Windows Scheduled Task named **BCM Tool DB Backup** runs it daily at 09:00 under the current user
+account. Check its status any time with:
+
+```powershell
+Get-ScheduledTaskInfo -TaskName "BCM Tool DB Backup"
+```
+
+To run a backup on demand: `python backup_db.py`.
+
+> **Why not `%LOCALAPPDATA%`?** This project runs on the Microsoft Store-packaged Python
+> interpreter, which has its file system access to `%LOCALAPPDATA%` silently redirected by Windows
+> to a per-package virtualized folder (`AppData\Local\Packages\<PackageFamilyName>\LocalCache\Local\...`).
+> A script using that interpreter to write to `%LOCALAPPDATA%` would appear to succeed, but the file
+> would land somewhere no other tool, user, or future Python install could find — defeating the point
+> of an independent backup. A plain folder under the profile root avoids that redirection.
+
 ## What's in the database
 
 `bcm_tool.db` is a single SQLite file — no server setup needed. Table layout is in `schema.sql`:
