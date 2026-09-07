@@ -82,9 +82,15 @@ Covers the matching/import logic in `import_existing.py` that has already caused
 data-corruption bug in production (see "Bug found and fixed while importing Richmond's BCP" above) —
 `tests/test_threat_matching.py` locks in `_best_threat_match()`'s behaviour, including the exact
 Power Outage/Water Outage confusion described there, and `tests/test_richmond_import.py` runs
-`import_richmond_bcp()`'s positional-matching path end-to-end against a small fixture document. Every
-test uses an in-memory database (`tests/conftest.py`) and its own fixture files — never `bcm_tool.db`
-or the real source documents. Run `pytest` before committing any change to `import_existing.py`.
+`import_richmond_bcp()`'s positional-matching path end-to-end against a small fixture document.
+`tests/test_site_risk_imports.py` extends the same pattern to the other bespoke per-site
+importers: `import_pretoria_site_risk` (merged category+description cell), `import_iom_site_risk`
+(the extra "Number of Staff" row that shifts every field below it, handled by a label-based lookup
+instead of fixed cell references), and `import_richmond_site_risk` (likelihood/impact as text
+labels instead of raw numbers, and the "examples of previous events" merge into
+`assumptions_dependencies`). Every test uses an in-memory database (`tests/conftest.py`) and its own
+fixture files — never `bcm_tool.db` or the real source documents. Run `pytest` before committing any
+change to `import_existing.py`.
 
 ## Seed the database with the existing source documents
 
