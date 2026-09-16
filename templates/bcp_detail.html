@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}BCP: {{ site.name }} | Derivco BCM Tool{% endblock %}
+{% block title %}BCP: {{ site.name }} | Derivco BCMS Tool{% endblock %}
 {% block content %}
 
 <div class="page-header">
@@ -35,28 +35,22 @@
         <tr><th style="width:160px;">Step</th><th>Guidance</th><th>Guidance</th><th></th></tr>
         {% for s in pocket_guide_steps %}
         <tr>
-            <td>
-                {% if s.step_label.startswith('STEP 1') %}<span class="pocket-step pocket-step-1">{{ s.step_label }}</span>
-                {% elif s.step_label.startswith('STEP 2') %}<span class="pocket-step pocket-step-2">{{ s.step_label }}</span>
-                {% elif s.step_label.startswith('STEP 3') %}<span class="pocket-step pocket-step-3">{{ s.step_label }}</span>
-                {% elif s.step_label.startswith('STEP 4') %}<span class="pocket-step pocket-step-4">{{ s.step_label }}</span>
-                {% elif s.step_label.startswith('STEP 5') %}<span class="pocket-step pocket-step-5">{{ s.step_label }}</span>
-                {% elif s.step_label.startswith('STEP 6') %}<span class="pocket-step pocket-step-6">{{ s.step_label }}</span>
-                {% else %}<strong>{{ s.step_label }}</strong>
-                {% endif %}
-            </td>
-            <td style="white-space: pre-line;">{{ s.left_text }}</td>
-            <td style="white-space: pre-line;">{{ s.right_text if s.right_text != s.left_text else '' }}</td>
+            <td><input type="text" name="step_label" form="bcp-pocket-{{ s.id }}" value="{{ s.step_label }}" style="width:100%;"></td>
+            <td><textarea name="left_text" form="bcp-pocket-{{ s.id }}" style="width:100%;">{{ s.left_text }}</textarea></td>
+            <td><textarea name="right_text" form="bcp-pocket-{{ s.id }}" style="width:100%;">{{ s.right_text if s.right_text != s.left_text else '' }}</textarea></td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_pocket_guide_step_delete', bcp_id=bcp.id, step_id=s.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn small danger" type="submit">Del</button>
-                </form>
+                <button class="btn small" type="submit" form="bcp-pocket-{{ s.id }}">Save</button>
+                <button class="btn small danger" type="submit" form="bcp-pocket-{{ s.id }}" formaction="{{ url_for('bcp_pocket_guide_step_delete', bcp_id=bcp.id, step_id=s.id) }}" formnovalidate>Del</button>
             </td>
         </tr>
         {% endfor %}
     </table>
     </div>
+    {% for s in pocket_guide_steps %}
+    <form id="bcp-pocket-{{ s.id }}" method="post" action="{{ url_for('bcp_pocket_guide_step_edit', bcp_id=bcp.id, step_id=s.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No Pocket Guide steps logged yet &mdash; not every site's BCP includes one.</p>
     {% endif %}
@@ -77,27 +71,32 @@
         <tr><th style="width:110px;">Checkpoint</th><th>Event</th><th>Trigger</th><th>Process</th><th>Output</th><th></th></tr>
         {% for f in incident_flow %}
         <tr>
-            <td style="text-align:center;">
-                <span class="flow-checkpoint flow-{{ f.color }}">{{ f.checkpoint_label.rsplit(' ', 1)[0] }}<br>{{ f.checkpoint_label.rsplit(' ', 1)[1] }}</span>
-            </td>
-            <td>{{ f.event_text }}</td>
-            <td>{{ f.trigger_text }}</td>
-            <td style="white-space: pre-line;">{{ f.process_text }}</td>
             <td>
-                {% for line in f.output_text.split('\n') %}
-                <span class="flow-output flow-{{ f.color }}-bg">{{ line }}</span>
-                {% endfor %}
+                <input type="text" name="checkpoint_label" form="bcp-flow-{{ f.id }}" value="{{ f.checkpoint_label }}" style="width:100%;">
+                <select name="color" form="bcp-flow-{{ f.id }}" style="width:100%; margin-top:4px;">
+                    <option value="blue" {{ 'selected' if f.color == 'blue' }}>Blue</option>
+                    <option value="pink" {{ 'selected' if f.color == 'pink' }}>Pink</option>
+                    <option value="orange" {{ 'selected' if f.color == 'orange' }}>Orange</option>
+                    <option value="green" {{ 'selected' if f.color == 'green' }}>Green</option>
+                </select>
             </td>
+            <td><input type="text" name="event_text" form="bcp-flow-{{ f.id }}" value="{{ f.event_text }}" style="width:100%;"></td>
+            <td><input type="text" name="trigger_text" form="bcp-flow-{{ f.id }}" value="{{ f.trigger_text }}" style="width:100%;"></td>
+            <td><textarea name="process_text" form="bcp-flow-{{ f.id }}" style="width:100%;">{{ f.process_text }}</textarea></td>
+            <td><textarea name="output_text" form="bcp-flow-{{ f.id }}" style="width:100%;">{{ f.output_text }}</textarea></td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_incident_flow_delete', bcp_id=bcp.id, flow_id=f.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn small danger" type="submit">Del</button>
-                </form>
+                <button class="btn small" type="submit" form="bcp-flow-{{ f.id }}">Save</button>
+                <button class="btn small danger" type="submit" form="bcp-flow-{{ f.id }}" formaction="{{ url_for('bcp_incident_flow_delete', bcp_id=bcp.id, flow_id=f.id) }}" formnovalidate>Del</button>
             </td>
         </tr>
         {% endfor %}
     </table>
     </div>
+    {% for f in incident_flow %}
+    <form id="bcp-flow-{{ f.id }}" method="post" action="{{ url_for('bcp_incident_flow_edit', bcp_id=bcp.id, flow_id=f.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No incident action checkpoints logged yet.</p>
     {% endif %}
@@ -126,11 +125,24 @@
     <h3>Revision History</h3>
     {% if versions %}
     <table class="compact">
-        <tr><th>Revision</th><th>Date</th><th>Changed By</th><th>Comments</th></tr>
+        <tr><th>Revision</th><th>Date</th><th>Changed By</th><th>Comments</th><th></th></tr>
         {% for v in versions %}
-        <tr><td>{{ v.revision }}</td><td>{{ v.revision_date }}</td><td>{{ v.changed_by }}</td><td>{{ v.comments }}</td></tr>
+        <tr>
+            <td><input type="text" name="revision" form="bcp-version-{{ v.id }}" value="{{ v.revision }}" style="width:100%;"></td>
+            <td><input type="date" name="revision_date" form="bcp-version-{{ v.id }}" value="{{ v.revision_date }}" style="width:100%;"></td>
+            <td><input type="text" name="changed_by" form="bcp-version-{{ v.id }}" value="{{ v.changed_by }}" style="width:100%;"></td>
+            <td><input type="text" name="comments" form="bcp-version-{{ v.id }}" value="{{ v.comments }}" style="width:100%;"></td>
+            <td class="actions-cell">
+                <button class="btn small" type="submit" form="bcp-version-{{ v.id }}">Save</button>
+            </td>
+        </tr>
         {% endfor %}
     </table>
+    {% for v in versions %}
+    <form id="bcp-version-{{ v.id }}" method="post" action="{{ url_for('bcp_version_edit', bcp_id=bcp.id, version_id=v.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No revision history yet.</p>
     {% endif %}
@@ -151,29 +163,21 @@
         <tr><th>Team Member</th><th>Role</th><th>Contact Details</th><th></th></tr>
         {% for c in contacts %}
         <tr>
-            <td>{{ c.team_member }}</td><td>{{ c.role }}</td>
-            <td>
-                {% if not c.contact_details %}
-                    <span class="muted">&mdash;</span>
-                {% elif c.contact_details|upper == 'TBA' %}
-                    <span class="badge unrated">TBA</span>
-                {% elif '@' in c.contact_details %}
-                    <a class="contact-link" href="mailto:{{ c.contact_details }}">&#9993; {{ c.contact_details }}</a>
-                {% elif c.contact_details[0] in '+0123456789' %}
-                    <a class="contact-link" href="tel:{{ c.contact_details|replace(' ', '') }}">&#9742; {{ c.contact_details }}</a>
-                {% else %}
-                    {{ c.contact_details }}
-                {% endif %}
-            </td>
+            <td><input type="text" name="team_member" form="bcp-contact-{{ c.id }}" value="{{ c.team_member }}" style="width:100%;"></td>
+            <td><input type="text" name="role" form="bcp-contact-{{ c.id }}" value="{{ c.role }}" style="width:100%;"></td>
+            <td><input type="text" name="contact_details" form="bcp-contact-{{ c.id }}" value="{{ c.contact_details }}" style="width:100%;"></td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_contact_delete', bcp_id=bcp.id, contact_id=c.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn small danger" type="submit">Del</button>
-                </form>
+                <button class="btn small" type="submit" form="bcp-contact-{{ c.id }}">Save</button>
+                <button class="btn small danger" type="submit" form="bcp-contact-{{ c.id }}" formaction="{{ url_for('bcp_contact_delete', bcp_id=bcp.id, contact_id=c.id) }}" formnovalidate>Del</button>
             </td>
         </tr>
         {% endfor %}
     </table>
+    {% for c in contacts %}
+    <form id="bcp-contact-{{ c.id }}" method="post" action="{{ url_for('bcp_contact_edit', bcp_id=bcp.id, contact_id=c.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No contacts logged yet.</p>
     {% endif %}
@@ -193,16 +197,20 @@
         <tr><th>Department</th><th>Functions</th><th></th></tr>
         {% for f in functions %}
         <tr>
-            <td>{{ f.department }}</td><td>{{ f.functions_text }}</td>
+            <td><input type="text" name="department" form="bcp-function-{{ f.id }}" value="{{ f.department }}" style="width:100%;"></td>
+            <td><input type="text" name="functions_text" form="bcp-function-{{ f.id }}" value="{{ f.functions_text }}" style="width:100%;"></td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_function_delete', bcp_id=bcp.id, function_id=f.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn small danger" type="submit">Del</button>
-                </form>
+                <button class="btn small" type="submit" form="bcp-function-{{ f.id }}">Save</button>
+                <button class="btn small danger" type="submit" form="bcp-function-{{ f.id }}" formaction="{{ url_for('bcp_function_delete', bcp_id=bcp.id, function_id=f.id) }}" formnovalidate>Del</button>
             </td>
         </tr>
         {% endfor %}
     </table>
+    {% for f in functions %}
+    <form id="bcp-function-{{ f.id }}" method="post" action="{{ url_for('bcp_function_edit', bcp_id=bcp.id, function_id=f.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No site functions logged yet.</p>
     {% endif %}
@@ -222,18 +230,21 @@
         <tr><th style="width:50px;">Step</th><th>Task Description</th><th>Who</th><th></th></tr>
         {% for t in tasks %}
         <tr>
-            <td>{{ t.step_label }}</td>
-            <td style="white-space: pre-line;">{{ t.task_description }}</td>
-            <td>{{ t.who }}</td>
+            <td><input type="text" name="step_label" form="bcp-task-{{ t.id }}" value="{{ t.step_label }}" style="width:100%;"></td>
+            <td><textarea name="task_description" form="bcp-task-{{ t.id }}" style="width:100%;">{{ t.task_description }}</textarea></td>
+            <td><input type="text" name="who" form="bcp-task-{{ t.id }}" value="{{ t.who }}" style="width:100%;"></td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_task_delete', bcp_id=bcp.id, task_id=t.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn small danger" type="submit">Del</button>
-                </form>
+                <button class="btn small" type="submit" form="bcp-task-{{ t.id }}">Save</button>
+                <button class="btn small danger" type="submit" form="bcp-task-{{ t.id }}" formaction="{{ url_for('bcp_task_delete', bcp_id=bcp.id, task_id=t.id) }}" formnovalidate>Del</button>
             </td>
         </tr>
         {% endfor %}
     </table>
+    {% for t in tasks %}
+    <form id="bcp-task-{{ t.id }}" method="post" action="{{ url_for('bcp_task_edit', bcp_id=bcp.id, task_id=t.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No incident management tasks logged yet.</p>
     {% endif %}
@@ -291,16 +302,22 @@
             <tr><th>Vendor</th><th>Service</th><th>Contact</th><th>Details</th><th></th></tr>
             {% for s in suppliers_only %}
             <tr>
-                <td style="white-space: pre-line;">{{ s.vendor }}</td><td>{{ s.service_type }}</td><td>{{ s.contact_person }}</td><td style="white-space: pre-line;">{{ s.contact_details }}</td>
+                <td><textarea name="vendor" form="bcp-supplier-{{ s.id }}" style="width:100%;">{{ s.vendor }}</textarea></td>
+                <td><input type="text" name="service_type" form="bcp-supplier-{{ s.id }}" value="{{ s.service_type }}" style="width:100%;"></td>
+                <td><input type="text" name="contact_person" form="bcp-supplier-{{ s.id }}" value="{{ s.contact_person }}" style="width:100%;"></td>
+                <td><textarea name="contact_details" form="bcp-supplier-{{ s.id }}" style="width:100%;">{{ s.contact_details }}</textarea></td>
                 <td class="actions-cell">
-                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="btn small danger" type="submit">Del</button>
-                    </form>
+                    <button class="btn small" type="submit" form="bcp-supplier-{{ s.id }}">Save</button>
+                    <button class="btn small danger" type="submit" form="bcp-supplier-{{ s.id }}" formaction="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}" formnovalidate>Del</button>
                 </td>
             </tr>
             {% endfor %}
         </table>
+        {% for s in suppliers_only %}
+        <form id="bcp-supplier-{{ s.id }}" method="post" action="{{ url_for('bcp_supplier_edit', bcp_id=bcp.id, supplier_id=s.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
+        {% endfor %}
         {% else %}
         <p class="muted" style="margin-bottom: 12px;">No supplier contacts logged yet.</p>
         {% endif %}
@@ -327,16 +344,24 @@
             <tr><th>Stakeholder</th><th>Contact Details</th><th></th></tr>
             {% for s in emergency_only %}
             <tr>
-                <td>{{ s.vendor }}</td><td style="white-space: pre-line;">{{ s.contact_details }}</td>
+                <td>
+                    <input type="hidden" name="service_type" form="bcp-supplier-{{ s.id }}" value="{{ s.service_type }}">
+                    <input type="hidden" name="contact_person" form="bcp-supplier-{{ s.id }}" value="{{ s.contact_person }}">
+                    <input type="text" name="vendor" form="bcp-supplier-{{ s.id }}" value="{{ s.vendor }}" style="width:100%;">
+                </td>
+                <td><textarea name="contact_details" form="bcp-supplier-{{ s.id }}" style="width:100%;">{{ s.contact_details }}</textarea></td>
                 <td class="actions-cell">
-                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="btn small danger" type="submit">Del</button>
-                    </form>
+                    <button class="btn small" type="submit" form="bcp-supplier-{{ s.id }}">Save</button>
+                    <button class="btn small danger" type="submit" form="bcp-supplier-{{ s.id }}" formaction="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}" formnovalidate>Del</button>
                 </td>
             </tr>
             {% endfor %}
         </table>
+        {% for s in emergency_only %}
+        <form id="bcp-supplier-{{ s.id }}" method="post" action="{{ url_for('bcp_supplier_edit', bcp_id=bcp.id, supplier_id=s.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
+        {% endfor %}
         {% else %}
         <p class="muted" style="margin-bottom: 12px;">No emergency service contacts logged yet.</p>
         {% endif %}
@@ -357,16 +382,20 @@
         <tr><th style="width:120px;">Abbreviation</th><th>Meaning</th><th></th></tr>
         {% for a in abbreviations %}
         <tr>
-            <td>{{ a.abbreviation }}</td><td>{{ a.meaning }}</td>
+            <td><input type="text" name="abbreviation" form="bcp-abbr-{{ a.id }}" value="{{ a.abbreviation }}" style="width:100%;"></td>
+            <td><input type="text" name="meaning" form="bcp-abbr-{{ a.id }}" value="{{ a.meaning }}" style="width:100%;"></td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_abbreviation_delete', bcp_id=bcp.id, abbreviation_id=a.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn small danger" type="submit">Del</button>
-                </form>
+                <button class="btn small" type="submit" form="bcp-abbr-{{ a.id }}">Save</button>
+                <button class="btn small danger" type="submit" form="bcp-abbr-{{ a.id }}" formaction="{{ url_for('bcp_abbreviation_delete', bcp_id=bcp.id, abbreviation_id=a.id) }}" formnovalidate>Del</button>
             </td>
         </tr>
         {% endfor %}
     </table>
+    {% for a in abbreviations %}
+    <form id="bcp-abbr-{{ a.id }}" method="post" action="{{ url_for('bcp_abbreviation_edit', bcp_id=bcp.id, abbreviation_id=a.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No abbreviations logged yet.</p>
     {% endif %}

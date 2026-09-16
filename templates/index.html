@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Dashboard | Derivco BCM Tool{% endblock %}
+{% block title %}Dashboard | Derivco BCMS Tool{% endblock %}
 {% block content %}
 
 <div class="grid-auto">
@@ -13,8 +13,8 @@
         <p class="muted" style="margin-bottom: 10px;">{{ high_critical_count }} rated High / Critical.</p>
         {% endif %}
         {% if site_summaries %}
-        <table class="compact">
-            <tr><th>Site</th><th>Overall Rating</th><th>Threats</th></tr>
+        <table class="compact fit-cols">
+            <tr><th style="width:33%;">Site</th><th style="width:35%;">Overall Rating</th><th style="width:32%; white-space:nowrap;">Threats</th></tr>
             {% for s in site_summaries %}
             <tr>
                 <td><a href="{{ url_for('site_detail', site_id=s.site.id) }}">{{ s.site.name }}</a></td>
@@ -55,8 +55,8 @@
             <a class="btn small secondary" href="{{ url_for('bcps_list') }}">View All</a>
         </div>
         {% if bcp_rows %}
-        <table class="compact">
-            <tr><th>Site</th><th>Status</th><th>Version</th></tr>
+        <table class="compact fit-cols">
+            <tr><th style="width:33%;">Site</th><th style="width:35%;">Status</th><th style="width:32%; white-space:nowrap;">Version</th></tr>
             {% for r in bcp_rows %}
             <tr>
                 <td><a href="{{ url_for('bcp_detail', site_id=r.site_id) if r.bcp_id else url_for('bcp_new', site_id=r.site_id) }}">{{ r.site_name }}</a></td>

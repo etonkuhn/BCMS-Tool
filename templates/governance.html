@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Governance & Assurance | Derivco BCM Tool{% endblock %}
+{% block title %}Governance & Assurance | Derivco BCMS Tool{% endblock %}
 {% block content %}
 <div class="page-header">
     <h2>Governance &amp; Assurance</h2>
@@ -8,6 +8,30 @@
     <h3>Business Resilience Risk</h3>
     <p class="muted" style="margin-bottom: 14px;">Governance, risk and compliance tracking for business resilience is managed in Eramba.</p>
     <a class="btn" href="https://eramba.derivco.co.za/dashboard" target="_blank" rel="noopener">Open Eramba</a>
+</div>
+<div class="card">
+    <h3>ISO/IEC 27001 Reference</h3>
+    <p class="muted" style="margin-bottom: 10px;">
+        ISO/IEC 27001 itself (the "Requirements" standard) is copyrighted and sold by ISO — there is no
+        legitimate free copy of its full text, so this links to the closest official, no-cost equivalent
+        instead: ISO/IEC 27000, the companion standard that gives a full overview of the ISMS family plus
+        the formal vocabulary used throughout ISO/IEC 27001, published free of charge by ISO. If Derivco
+        already holds a licensed copy of ISO/IEC 27001 itself (e.g. via Compliance or a standards
+        subscription), check with that team for direct access.
+    </p>
+    <a class="btn" href="https://www.iso.org/standard/27000" target="_blank" rel="noopener">Free: ISO/IEC 27000 (Overview &amp; Vocabulary)</a>
+    <a class="btn secondary" href="https://www.iso.org/standard/27001" target="_blank" rel="noopener" style="margin-left: 8px;">ISO/IEC 27001 official listing (ISO store)</a>
+</div>
+<div class="card">
+    <h3>ISO 22301 Reference</h3>
+    <p class="muted" style="margin-bottom: 10px;">
+        Local reference copy of ISO/DIS 22301:2019 ("Security and resilience — Business continuity
+        management systems — Requirements"), kept alongside the BCMS Tool's other source documents. Note
+        this is the 2019 <strong>draft</strong> circulated for committee comment and vote, not the final
+        published ISO 22301:2019 standard, so wording may differ from the published version — and as an
+        ISO copyright-protected document, it's for internal reference only, not external redistribution.
+    </p>
+    <a class="btn" href="{{ url_for('iso_22301_standard') }}" target="_blank" rel="noopener">Open ISO 22301 (local reference copy)</a>
 </div>
 <div class="card">
     <p class="empty-state">Further Governance &amp; Assurance content is coming soon.</p>

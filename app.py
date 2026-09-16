@@ -839,6 +839,27 @@ def bcp_version_new(bcp_id):
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
+@app.route("/bcp/<int:bcp_id>/versions/<int:version_id>/edit", methods=["POST"])
+def bcp_version_edit(bcp_id, version_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_versions SET revision = ?, revision_date = ?, changed_by = ?, comments = ? "
+        "WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("revision", "").strip(),
+            request.form.get("revision_date", "").strip(),
+            request.form.get("changed_by", "").strip(),
+            request.form.get("comments", "").strip(),
+            version_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Revision entry updated.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
 @app.route("/bcp/<int:bcp_id>/contacts/new", methods=["POST"])
 def bcp_contact_new(bcp_id):
     conn = get_db()
@@ -854,6 +875,25 @@ def bcp_contact_new(bcp_id):
     )
     conn.commit()
     flash("Contact added.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
+@app.route("/bcp/<int:bcp_id>/contacts/<int:contact_id>/edit", methods=["POST"])
+def bcp_contact_edit(bcp_id, contact_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_contacts SET team_member = ?, role = ?, contact_details = ? WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("team_member", "").strip(),
+            request.form.get("role", "").strip(),
+            request.form.get("contact_details", "").strip(),
+            contact_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Contact updated.", "success")
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
@@ -876,6 +916,24 @@ def bcp_function_new(bcp_id):
     )
     conn.commit()
     flash("Function added.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
+@app.route("/bcp/<int:bcp_id>/functions/<int:function_id>/edit", methods=["POST"])
+def bcp_function_edit(bcp_id, function_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_site_functions SET department = ?, functions_text = ? WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("department", "").strip(),
+            request.form.get("functions_text", "").strip(),
+            function_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Function updated.", "success")
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
@@ -903,6 +961,25 @@ def bcp_task_new(bcp_id):
     )
     conn.commit()
     flash("Task added.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
+@app.route("/bcp/<int:bcp_id>/tasks/<int:task_id>/edit", methods=["POST"])
+def bcp_task_edit(bcp_id, task_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_incident_tasks SET step_label = ?, task_description = ?, who = ? WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("step_label", "").strip(),
+            request.form.get("task_description", "").strip(),
+            request.form.get("who", "").strip(),
+            task_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Task updated.", "success")
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
@@ -936,6 +1013,27 @@ def bcp_supplier_new(bcp_id):
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
+@app.route("/bcp/<int:bcp_id>/suppliers/<int:supplier_id>/edit", methods=["POST"])
+def bcp_supplier_edit(bcp_id, supplier_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_supplier_contacts SET vendor = ?, service_type = ?, contact_person = ?, "
+        "contact_details = ? WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("vendor", "").strip(),
+            request.form.get("service_type", "").strip(),
+            request.form.get("contact_person", "").strip(),
+            request.form.get("contact_details", "").strip(),
+            supplier_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Contact updated.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
 @app.route("/bcp/<int:bcp_id>/suppliers/<int:supplier_id>/delete", methods=["POST"])
 def bcp_supplier_delete(bcp_id, supplier_id):
     conn = get_db()
@@ -961,6 +1059,26 @@ def bcp_pocket_guide_step_new(bcp_id):
     )
     conn.commit()
     flash("Pocket Guide step added.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
+@app.route("/bcp/<int:bcp_id>/pocket-guide/<int:step_id>/edit", methods=["POST"])
+def bcp_pocket_guide_step_edit(bcp_id, step_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_pocket_guide_steps SET step_label = ?, left_text = ?, right_text = ? "
+        "WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("step_label", "").strip(),
+            request.form.get("left_text", "").strip(),
+            request.form.get("right_text", "").strip(),
+            step_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Pocket Guide step updated.", "success")
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
@@ -997,6 +1115,29 @@ def bcp_incident_flow_new(bcp_id):
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
+@app.route("/bcp/<int:bcp_id>/incident-flow/<int:flow_id>/edit", methods=["POST"])
+def bcp_incident_flow_edit(bcp_id, flow_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_incident_flow SET checkpoint_label = ?, event_text = ?, trigger_text = ?, "
+        "process_text = ?, output_text = ?, color = ? WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("checkpoint_label", "").strip(),
+            request.form.get("event_text", "").strip(),
+            request.form.get("trigger_text", "").strip(),
+            request.form.get("process_text", "").strip(),
+            request.form.get("output_text", "").strip(),
+            request.form.get("color", "blue").strip(),
+            flow_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Incident flow checkpoint updated.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
 @app.route("/bcp/<int:bcp_id>/incident-flow/<int:flow_id>/delete", methods=["POST"])
 def bcp_incident_flow_delete(bcp_id, flow_id):
     conn = get_db()
@@ -1018,6 +1159,24 @@ def bcp_abbreviation_new(bcp_id):
     )
     conn.commit()
     flash("Abbreviation added.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
+@app.route("/bcp/<int:bcp_id>/abbreviations/<int:abbreviation_id>/edit", methods=["POST"])
+def bcp_abbreviation_edit(bcp_id, abbreviation_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_abbreviations SET abbreviation = ?, meaning = ? WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("abbreviation", "").strip(),
+            request.form.get("meaning", "").strip(),
+            abbreviation_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Abbreviation updated.", "success")
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
@@ -1615,12 +1774,32 @@ def incident_update_delete(incident_id, update_id):
 
 
 # ---------------------------------------------------------------------------
-# Reporting (Monthly Report: a point-in-time snapshot across every module)
+# Governance & Assurance
 # ---------------------------------------------------------------------------
+
+# Local reference copy kept alongside the other imported source documents in the AI_Tool
+# folder (see import_existing.py's BASE_DIR). This is ISO/DIS 22301:2019, the draft circulated
+# for committee comment/vote, not the final published ISO 22301:2019 standard - see governance.html
+# for the caveat shown to users.
+ISO_22301_FILE_PATH = Path(__file__).parent.parent / "ISO_DIS_22301.pdf"
+
 
 @app.route("/governance")
 def governance_home():
     return render_template("governance.html")
+
+
+@app.route("/governance/iso-22301")
+def iso_22301_standard():
+    if not ISO_22301_FILE_PATH.exists():
+        flash("ISO 22301 reference file not found.", "error")
+        return redirect(url_for("governance_home"))
+    return send_file(ISO_22301_FILE_PATH)
+
+
+# ---------------------------------------------------------------------------
+# Reporting (Monthly Report: a point-in-time snapshot across every module)
+# ---------------------------------------------------------------------------
 
 
 @app.route("/reports")

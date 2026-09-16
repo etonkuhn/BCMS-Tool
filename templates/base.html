@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Derivco BCM Tool{% endblock %}</title>
+    <title>{% block title %}Derivco BCMS Tool{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -13,7 +13,7 @@
             <div class="brand-title">
                 <img src="{{ url_for('static', filename='derivco-logo.png') }}" alt="Derivco" class="logo">
             </div>
-            <h1>BCM Tool</h1>
+            <h1>BCMS Tool</h1>
             <nav>
                 <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">Dashboard</a>
                 <a href="{{ url_for('sites_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('site') else '' }}">Site Risk Assessments</a>
@@ -38,7 +38,7 @@
         {% endwith %}
         {% block content %}{% endblock %}
     </main>
-    <footer>Derivco BCM Tool &mdash; local build &middot; Site Risk Assessment, BIA, BCP &amp; Crisis Management</footer>
+    <footer>Derivco BCMS Tool &mdash; local build &middot; Site Risk Assessment, BIA, BCP &amp; Crisis Management</footer>
 </div>
 </body>
 </html>
