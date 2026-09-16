@@ -964,25 +964,6 @@ def bcp_task_new(bcp_id):
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 
-@app.route("/bcp/<int:bcp_id>/tasks/<int:task_id>/edit", methods=["POST"])
-def bcp_task_edit(bcp_id, task_id):
-    conn = get_db()
-    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
-    conn.execute(
-        "UPDATE bcp_incident_tasks SET step_label = ?, task_description = ?, who = ? WHERE id = ? AND bcp_id = ?",
-        (
-            request.form.get("step_label", "").strip(),
-            request.form.get("task_description", "").strip(),
-            request.form.get("who", "").strip(),
-            task_id,
-            bcp_id,
-        ),
-    )
-    conn.commit()
-    flash("Task updated.", "success")
-    return redirect(url_for("bcp_detail", site_id=site_id))
-
-
 @app.route("/bcp/<int:bcp_id>/tasks/<int:task_id>/delete", methods=["POST"])
 def bcp_task_delete(bcp_id, task_id):
     conn = get_db()

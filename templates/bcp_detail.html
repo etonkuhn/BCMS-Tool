@@ -230,21 +230,18 @@
         <tr><th style="width:50px;">Step</th><th>Task Description</th><th>Who</th><th></th></tr>
         {% for t in tasks %}
         <tr>
-            <td><input type="text" name="step_label" form="bcp-task-{{ t.id }}" value="{{ t.step_label }}" style="width:100%;"></td>
-            <td><textarea name="task_description" form="bcp-task-{{ t.id }}" style="width:100%;">{{ t.task_description }}</textarea></td>
-            <td><input type="text" name="who" form="bcp-task-{{ t.id }}" value="{{ t.who }}" style="width:100%;"></td>
+            <td>{{ t.step_label }}</td>
+            <td style="white-space: pre-line;">{{ t.task_description }}</td>
+            <td>{{ t.who }}</td>
             <td class="actions-cell">
-                <button class="btn small" type="submit" form="bcp-task-{{ t.id }}">Save</button>
-                <button class="btn small danger" type="submit" form="bcp-task-{{ t.id }}" formaction="{{ url_for('bcp_task_delete', bcp_id=bcp.id, task_id=t.id) }}" formnovalidate>Del</button>
+                <form method="post" action="{{ url_for('bcp_task_delete', bcp_id=bcp.id, task_id=t.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn small danger" type="submit">Del</button>
+                </form>
             </td>
         </tr>
         {% endfor %}
     </table>
-    {% for t in tasks %}
-    <form id="bcp-task-{{ t.id }}" method="post" action="{{ url_for('bcp_task_edit', bcp_id=bcp.id, task_id=t.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    </form>
-    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No incident management tasks logged yet.</p>
     {% endif %}
