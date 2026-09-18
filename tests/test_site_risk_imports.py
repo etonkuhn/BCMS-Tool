@@ -11,7 +11,7 @@ LIKELIHOOD_COLUMN = {
 
 def _build_combined_cell_workbook(path, details, threat_rows):
     """Builds a minimal .xlsx matching the "Threats and Impacts" + "Recovery Strategy" +
-    "Details" layout shared by BIA Pretoria.xlsx and 4_BIA_IOM.xlsx: combined category+description
+    "Details" layout shared by BIA Pretoria.xlsx and BIA_IOM.xlsx: combined category+description
     cell in column A, likelihood spread across 5 columns (Rare..Almost Certain, one filled per
     row), and 5 impact columns - real data starts at row 3 (rows 1-2 are headers)."""
     wb = openpyxl.Workbook()
@@ -112,11 +112,11 @@ def test_import_pretoria_site_risk_splits_combined_cell_and_imports_fields(conn,
 
 
 def test_import_iom_site_risk_finds_details_by_label_despite_row_shift(conn, tmp_path, monkeypatch):
-    """4_BIA_IOM.xlsx's Details sheet has an extra "Number of Staff" row that Cape Town/Pretoria
+    """BIA_IOM.xlsx's Details sheet has an extra "Number of Staff" row that Cape Town/Pretoria
     don't have, shifting every field below it down - deliberately laid out at different row numbers
     here than test_import_pretoria_site_risk uses, to prove the label-based lookup (_find_by_label)
     doesn't depend on fixed row positions the way the other two sites' importers do."""
-    fixture_path = tmp_path / "4_BIA_IOM_fixture.xlsx"
+    fixture_path = tmp_path / "BIA_IOM_fixture.xlsx"
     _build_combined_cell_workbook(
         fixture_path,
         details={

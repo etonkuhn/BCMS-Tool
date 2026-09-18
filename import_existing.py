@@ -30,7 +30,7 @@ DURBAN_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report_Durban.
 CAPE_TOWN_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report Cape Town.docx"
 PRETORIA_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report Pretoria.docx"
 PRETORIA_BIA_FILE = BASE_DIR / "BIA Pretoria.xlsx"
-IOM_BIA_FILE = BASE_DIR / "4_BIA_IOM.xlsx"
+IOM_BIA_FILE = BASE_DIR / "BIA_IOM.xlsx"
 RICHMOND_BIA_FILE = BASE_DIR / "BIA_Richmond.xlsx"
 PRETORIA_BCP_FILE = BASE_DIR / "Derivco_BCP_PTA.docx"
 IOM_BCP_FILE = BASE_DIR / "Derivco_BCP_IOM.docx"
@@ -799,7 +799,7 @@ def _find_by_label(ws, label, label_col="C", value_col="E", max_row=30):
 
 def import_iom_site_risk(conn):
     """
-    4_BIA_IOM.xlsx uses the same Threats/Recovery Strategy layout as BIA Pretoria.xlsx (combined
+    BIA_IOM.xlsx uses the same Threats/Recovery Strategy layout as BIA Pretoria.xlsx (combined
     category+description cell, likelihood spread across 5 columns), but its Details sheet has an
     extra "Number of Staff" field that Cape Town/Pretoria don't have, shifting row positions -
     hence the label-based lookup instead of fixed cell references.
@@ -1077,7 +1077,7 @@ def import_iom_bcp(conn):
       2.8, 3.6, 2.2, 3.2, 2.4, 2.4) are identical, in the same order, to the "Average Impact" column
       in BIA_Richmond.xlsx - clearly left over from a copy-pasted template rather than updated for
       IOM. It is deliberately not imported or used for matching. Recovery Solutions rows are instead
-      matched onto the (correct) site_threats already imported from 4_BIA_IOM.xlsx by fuzzy text
+      matched onto the (correct) site_threats already imported from BIA_IOM.xlsx by fuzzy text
       matching on the Incident Types column, the same approach used for Cape Town/Pretoria.
     """
     if not IOM_BCP_FILE.exists():

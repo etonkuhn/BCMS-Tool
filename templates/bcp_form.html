@@ -23,6 +23,7 @@
 
         <label for="communication_channel">Communication Channel</label>
         <input type="text" id="communication_channel" name="communication_channel" value="{{ bcp.communication_channel if bcp else '' }}" placeholder="e.g. Cape Town BC Planning &amp; Crisis Management channel in MS Teams">
+        <p class="muted" style="font-size: 0.85em; margin-top: 4px;">To include a clickable link, append <code>[link text](https://...)</code> to the end.</p>
 
         <label for="review_approval_text">Review &amp; Approval</label>
         <textarea id="review_approval_text" name="review_approval_text" placeholder="Who owns this plan, and the review/testing cadence">{{ bcp.review_approval_text if bcp else '' }}</textarea>

@@ -101,13 +101,13 @@ python import_existing.py
 This reads `BIA Cape Town.xlsx`, `Sample_2_BIA.xlsx`, `Derivco_BCP_Cape Town.docx`,
 `6_Draft_Derivco Crisis Management Plan_TEMP.docx`, `Derivco_BCP_Durban.docx`,
 `Derivco_Test and Exercise Report_Durban.docx`, `Derivco_Test and Exercise Report Cape Town.docx`,
-`Derivco_Test and Exercise Report Pretoria.docx`, `BIA Pretoria.xlsx`, `4_BIA_IOM.xlsx`,
+`Derivco_Test and Exercise Report Pretoria.docx`, `BIA Pretoria.xlsx`, `BIA_IOM.xlsx`,
 `BIA_Richmond.xlsx`, `Derivco_BCP_PTA.docx`, `Derivco_BCP_IOM.docx`, and `Derivco_BCP_Richmond.docx`
 from the parent `AI_Tool` folder and loads them into
 `bcm_tool.db` (a local SQLite file, created automatically). Pretoria's site record is created bare (name
 only) by the Test & Exercise import, then filled in by the Site Assessment import once its data is
 available; Isle of Man's and Richmond's sites are each created directly by their own Site Assessment
-import, since no other source document exists for them. None of `BIA Pretoria.xlsx`, `4_BIA_IOM.xlsx`, or
+import, since no other source document exists for them. None of `BIA Pretoria.xlsx`, `BIA_IOM.xlsx`, or
 `BIA_Richmond.xlsx` are
 structurally identical to `BIA Cape Town.xlsx` despite the shared naming convention, so each has its own
 dedicated importer (`import_pretoria_site_risk`, `import_iom_site_risk`, `import_richmond_site_risk`)
@@ -134,7 +134,7 @@ is not IOM's data — its Impact figures (3.2, 2.6, 1.8, 1.4, 2.8, 3.6, 2.2, 3.2
 in the same order, to Richmond's "Average Impact" column, i.e. left over from the same copy-pasted
 template pattern seen in `BIA_Richmond.xlsx`'s "Previous" sheet. `import_iom_bcp` never reads this table
 at all — Recovery Solutions rows are matched onto the (correct) site_threats already imported from
-`4_BIA_IOM.xlsx` by fuzzy text matching on the Incident Types column, not by position or by cross-checking
+`BIA_IOM.xlsx` by fuzzy text matching on the Incident Types column, not by position or by cross-checking
 numbers, specifically because those numbers cannot be trusted. The IOM BCP also has a "Crisis Management
 Team" table that duplicates the group-wide Crisis Management Plan roster rather than site-specific
 contacts, so it's skipped too — Key Internal Contacts for IOM comes from its other two contact tables
