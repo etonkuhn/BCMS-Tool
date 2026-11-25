@@ -1,14 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Something Went Wrong | Derivco BCMS Tool{% endblock %}
+{% block title %}{{ title or "Something Went Wrong" }} | Derivco BCMS Tool{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h2>Something Went Wrong</h2>
+    <h2>{{ title or "Something Went Wrong" }}</h2>
 </div>
 <div class="card">
     <p class="empty-state">
+        {% if message %}
+        {{ message }}<br>
+        {% else %}
         An unexpected error occurred while processing your request. It has been logged for the
         development team to investigate.<br>
-        Try going back and re-checking your input, or return to the <a href="{{ url_for('index') }}">dashboard</a>.
+        Try going back and re-checking your input, or
+        {% endif %}
+        {% if message %}Return to the{% else %}return to the{% endif %} <a href="{{ url_for('index') }}">dashboard</a>.
     </p>
 </div>
 {% endblock %}

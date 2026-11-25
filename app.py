@@ -11,6 +11,7 @@ from flask import Flask, flash, g, redirect, render_template, request, send_file
 from flask_wtf import CSRFProtect
 from flask_wtf.csrf import CSRFError
 from markupsafe import Markup, escape
+from werkzeug.exceptions import HTTPException
 
 import db
 
@@ -65,8 +66,24 @@ def handle_csrf_error(e):
     return render_template("error.html"), 400
 
 
+_HTTP_ERROR_MESSAGES = {
+    400: ("Bad Request", "The request could not be understood. Please go back and check your input."),
+    404: ("Page Not Found", "The page you asked for doesn't exist. The link may be mistyped or out of date."),
+    405: ("Method Not Allowed", "That action isn't allowed on this page."),
+}
+
+
 @app.errorhandler(Exception)
 def handle_unexpected_error(e):
+    # Normal HTTP errors (404, 405, ...) are not application faults: return their own status with a
+    # friendly page and log at INFO/WARNING without a stack trace.
+    if isinstance(e, HTTPException):
+        code = e.code or 500
+        if code < 500:
+            app.logger.info("HTTP %s on %s %s", code, request.method, request.path)
+            title, message = _HTTP_ERROR_MESSAGES.get(code, (e.name, e.description))
+            return render_template("error.html", title=title, message=message), code
+    # Genuine exceptions (and HTTP 5xx): log the full stack trace.
     app.logger.exception("Unhandled exception on %s %s", request.method, request.path)
     return render_template("error.html"), 500
 
