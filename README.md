@@ -98,12 +98,38 @@ change to `import_existing.py`.
 python import_existing.py
 ```
 
-This reads `BIA Cape Town.xlsx`, `Sample_2_BIA.xlsx`, `Derivco_BCP_Cape Town.docx`,
-`6_Draft_Derivco Crisis Management Plan_TEMP.docx`, `Derivco_BCP_Durban.docx`,
-`Derivco_Test and Exercise Report_Durban.docx`, `Derivco_Test and Exercise Report Cape Town.docx`,
-`Derivco_Test and Exercise Report Pretoria.docx`, `BIA Pretoria.xlsx`, `BIA_IOM.xlsx`,
-`BIA_Richmond.xlsx`, `Derivco_BCP_PTA.docx`, `Derivco_BCP_IOM.docx`, and `Derivco_BCP_Richmond.docx`
-from the parent `AI_Tool` folder and loads them into
+### Source files and their current status
+
+The importer looks for these files in the parent `AI_Tool` folder (see the constants at the top of
+`import_existing.py`). Status checked 25 November 2026. Each importer checks that its file exists and
+skips it with a message if not, so re-running the script is safe even when a file is absent. The live
+`bcm_tool.db` is already populated, so none of this is needed for day-to-day use.
+
+| Source file | Imported into | Status |
+|---|---|---|
+| `BIA Cape Town.xlsx` | Cape Town site risk assessment | Present |
+| `BIA Pretoria.xlsx` | Pretoria site risk assessment | Present |
+| `BIA_IOM.xlsx` | Isle of Man site risk assessment | Present |
+| `BIA_Richmond.xlsx` | Richmond site risk assessment | Present |
+| `Derivco_BCP_Cape Town.docx` | Cape Town BCP | Present |
+| `Derivco_BCP_Durban.docx` | Durban BCP and site/threat register | Present |
+| `Derivco_BCP_PTA.docx` | Pretoria BCP | Present |
+| `Derivco_BCP_IOM.docx` | Isle of Man BCP | Present |
+| `Derivco_BCP_Richmond.docx` | Richmond BCP | Present |
+| `Derivco_Test and Exercise Report_Durban.docx` | Durban test & exercise record | Present |
+| `Derivco_Test and Exercise Report Cape Town.docx` | Cape Town test & exercise record | Present |
+| `Derivco_Test and Exercise Report Pretoria.docx` | Pretoria test & exercise record | Present |
+| `Sample_2_BIA.xlsx` | Sample process-based BIA | **Not in the folder.** The BIA import is skipped. The BIA already in the database came from this file and is unaffected. |
+| `6_Draft_Derivco Crisis Management Plan_TEMP.docx` | Group Crisis Management Plan | **Not in the folder.** The Crisis Plan import is skipped. A newer `7_Derivco Crisis Management Plan_v2.0.docx` exists in the folder but is not wired into the importer, and its layout has not been checked against the importer. |
+| `Contacts (+Stakeholders) Directory.xlsx` | Nothing (referenced only) | Pretoria's BCP points to this external directory. It is not available to import. |
+
+Test & exercise reports for Isle of Man (`Derivco_Test and Exercise Report_IOM.docx`) and Richmond
+(`Derivco_Test and Exercise Results Richmond_November 2025.docx`) are in the folder but have no
+importer; those records were entered through the UI. Do not re-run the importer expecting to recreate
+them.
+
+This reads the source documents listed in "Source files and their current status" below from the
+parent `AI_Tool` folder and loads them into
 `bcm_tool.db` (a local SQLite file, created automatically). Pretoria's site record is created bare (name
 only) by the Test & Exercise import, then filled in by the Site Assessment import once its data is
 available; Isle of Man's and Richmond's sites are each created directly by their own Site Assessment
@@ -242,6 +268,19 @@ To run a backup on demand: `python backup_db.py`.
 - `test_exercises`, `test_exercise_attendees`, `test_exercise_actions` — Test & Exercise module (many
   `test_exercises` rows per site, since a plan is normally tested repeatedly over time)
 
+### Disaster Recovery (DR) is not part of this tool
+
+DR functionality was separated out of the BCMS Tool and is handled as its own tool; the design basis is
+in `Derivco_BCM_Tool_Architecture_Reference_for_DR_Tool.docx` in the parent folder. This app has no DR
+routes, templates or schema. The pre-separation database snapshots
+(`bcm_tool.db.bak-before-dr-separation` and `bcm_tool.db.bak-before-revert-to-shared`) are kept for
+reference only.
+
+**Leftover tables:** the live `bcm_tool.db` still contains four `dr_*` tables from before the
+separation (`dr_systems`, `dr_tests`, `dr_test_attendees`, `dr_test_actions`; 130 systems and 1 test at
+the last check). Nothing in this app reads or writes them and they are not in `schema.sql`. Do not
+build on them; either export them to the DR tool and drop them, or leave them untouched.
+
 Overall Risk Score = Likelihood × Impact Score (the highest of the five impact dimensions), and a
 site's Overall Rating is the average Overall Risk Score across its threats, mapped through the same
 Low/Medium/High/Critical bands used in `BIA Cape Town.xlsx`. Both are computed on the fly, not stored,
@@ -269,9 +308,8 @@ so they never go stale if you edit a threat.
 
 ## Next steps
 
-1. Open the app and check the imported Cape Town site, its BCP, the sample BIA, the Derivco
-   Holdings Ltd. Crisis Management Plan, and Durban's BCP + Test & Exercise record all look right
-   against the source documents.
-2. Add your other sites' risk assessments, BIAs, BCPs, and test/exercise records through the UI.
-3. When ready to scale beyond your PC, revisit the phased roadmap (live Crisis Event Monitor
-   integration, notifications) in the build plan document.
+1. Add BIAs for the remaining sites, and fill in missing threat Actions, through the UI.
+2. Record RTO achieved vs target on each test exercise.
+3. See `20261125_BCMS_Tool_Recommended_Improvements.docx` in the parent folder for the full list of
+   recommended improvements, and take authentication, hosting and secrets management to the AI
+   Engineering team before anyone else uses the tool.
