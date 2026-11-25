@@ -33,7 +33,7 @@
             <tr>
                 <td>{{ st.name }}</td><td>{{ st.role }}</td><td>{{ st.department }}</td><td>{{ st.review_date }}</td>
                 <td class="actions-cell">
-                    <form method="post" action="{{ url_for('stakeholder_delete', bia_id=bia.id, stakeholder_id=st.id) }}">
+                    <form method="post" action="{{ url_for('stakeholder_delete', bia_id=bia.id, stakeholder_id=st.id) }}" onsubmit="return confirm('Delete this stakeholder? This cannot be undone.');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="btn small danger" type="submit">Del</button>
                     </form>

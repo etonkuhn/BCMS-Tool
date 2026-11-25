@@ -91,7 +91,8 @@ def handle_unexpected_error(e):
 @app.template_filter("richtext")
 def richtext_filter(text):
     """Render plain text with '## Heading' and '- bullet' line markers into HTML
-    (headings, bullet lists, and plain paragraphs)."""
+    (headings, bullet lists, and plain paragraphs). '[label](https://url)' markdown-style
+    links within a line are rendered as clickable anchors, same as the md_link filter."""
     if not text:
         return Markup("")
     html_parts = []
@@ -104,17 +105,17 @@ def richtext_filter(text):
             if in_list:
                 html_parts.append("</ul>")
                 in_list = False
-            html_parts.append(f"<h4>{escape(line[3:].strip())}</h4>")
+            html_parts.append(f"<h4>{_linkify_md(line[3:].strip())}</h4>")
         elif line.startswith("- "):
             if not in_list:
                 html_parts.append("<ul>")
                 in_list = True
-            html_parts.append(f"<li>{escape(line[2:].strip())}</li>")
+            html_parts.append(f"<li>{_linkify_md(line[2:].strip())}</li>")
         else:
             if in_list:
                 html_parts.append("</ul>")
                 in_list = False
-            html_parts.append(f"<p>{escape(line)}</p>")
+            html_parts.append(f"<p>{_linkify_md(line)}</p>")
     if in_list:
         html_parts.append("</ul>")
     return Markup("".join(html_parts))
@@ -136,6 +137,23 @@ def linkify_filter(text):
 _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
 
 
+def _linkify_md(text):
+    """Render '[label](https://url)' markdown-style links inside an otherwise
+    plain-text string as clickable anchors; everything else is escaped plain
+    text, so text with no link in it is unaffected. Returns an HTML string
+    (not yet wrapped in Markup)."""
+    pos = 0
+    parts = []
+    for m in _MD_LINK_RE.finditer(text):
+        parts.append(str(escape(text[pos : m.start()])))
+        label, url = m.group(1), m.group(2)
+        safe_url = escape(url)
+        parts.append(f'<a href="{safe_url}" target="_blank" rel="noopener">{escape(label)}</a>')
+        pos = m.end()
+    parts.append(str(escape(text[pos:])))
+    return "".join(parts)
+
+
 @app.template_filter("md_link")
 def md_link_filter(text):
     """Render '[label](https://url)' markdown-style links inside an otherwise
@@ -143,16 +161,7 @@ def md_link_filter(text):
     text, so a field with no link in it is unaffected."""
     if not text:
         return Markup("")
-    pos = 0
-    parts = []
-    for m in _MD_LINK_RE.finditer(text):
-        parts.append(escape(text[pos : m.start()]))
-        label, url = m.group(1), m.group(2)
-        safe_url = escape(url)
-        parts.append(f'<a href="{safe_url}" target="_blank" rel="noopener">{escape(label)}</a>')
-        pos = m.end()
-    parts.append(escape(text[pos:]))
-    return Markup("".join(parts))
+    return Markup(_linkify_md(text))
 
 
 with app.app_context():
@@ -907,6 +916,25 @@ def bcp_contact_new(bcp_id):
     )
     conn.commit()
     flash("Contact added.", "success")
+    return redirect(url_for("bcp_detail", site_id=site_id))
+
+
+@app.route("/bcp/<int:bcp_id>/contacts/<int:contact_id>/edit", methods=["POST"])
+def bcp_contact_edit(bcp_id, contact_id):
+    conn = get_db()
+    site_id = conn.execute("SELECT site_id FROM bcps WHERE id = ?", (bcp_id,)).fetchone()["site_id"]
+    conn.execute(
+        "UPDATE bcp_contacts SET team_member = ?, role = ?, contact_details = ? WHERE id = ? AND bcp_id = ?",
+        (
+            request.form.get("team_member", "").strip(),
+            request.form.get("role", "").strip(),
+            request.form.get("contact_details", "").strip(),
+            contact_id,
+            bcp_id,
+        ),
+    )
+    conn.commit()
+    flash("Contact updated.", "success")
     return redirect(url_for("bcp_detail", site_id=site_id))
 
 

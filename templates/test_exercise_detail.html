@@ -75,7 +75,7 @@
         <tr>
             <td>{{ a.name }}</td><td>{{ a.division }}</td><td>{{ a.contact_number }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('test_exercise_attendee_delete', exercise_id=exercise.id, attendee_id=a.id) }}">
+                <form method="post" action="{{ url_for('test_exercise_attendee_delete', exercise_id=exercise.id, attendee_id=a.id) }}" onsubmit="return confirm('Delete this attendee? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
@@ -109,7 +109,7 @@
         <tr>
             <td>{{ a.description }}</td><td>{{ a.remediate_action }}</td><td>{{ a.responsible_person }}</td><td>{{ a.due_date }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('test_exercise_action_delete', exercise_id=exercise.id, action_id=a.id) }}">
+                <form method="post" action="{{ url_for('test_exercise_action_delete', exercise_id=exercise.id, action_id=a.id) }}" onsubmit="return confirm('Delete this action item? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>

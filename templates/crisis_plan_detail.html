@@ -64,7 +64,7 @@
                 {% endif %}
             </td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('crisis_contact_delete', plan_id=plan.id, contact_id=c.id) }}">
+                <form method="post" action="{{ url_for('crisis_contact_delete', plan_id=plan.id, contact_id=c.id) }}" onsubmit="return confirm('Delete this contact? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
@@ -96,7 +96,7 @@
         <tr>
             <td>{{ r.role }}</td><td>{{ r.responsibilities }}</td><td>{{ r.key_authority }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('crisis_role_delete', plan_id=plan.id, role_id=r.id) }}">
+                <form method="post" action="{{ url_for('crisis_role_delete', plan_id=plan.id, role_id=r.id) }}" onsubmit="return confirm('Delete this role? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
@@ -141,7 +141,7 @@
             <td>{{ s.scenario }}</td>
             <td style="white-space: pre-line;">{{ s.initial_actions }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('crisis_scenario_delete', plan_id=plan.id, scenario_id=s.id) }}">
+                <form method="post" action="{{ url_for('crisis_scenario_delete', plan_id=plan.id, scenario_id=s.id) }}" onsubmit="return confirm('Delete this scenario? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
@@ -182,7 +182,7 @@
             <tr>
                 <td><span class="badge {{ level_word }}">{{ sl.p_level }}</span></td><td>{{ sl.response_posture }}</td>
                 <td class="actions-cell">
-                    <form method="post" action="{{ url_for('crisis_severity_delete', plan_id=plan.id, severity_id=sl.id) }}">
+                    <form method="post" action="{{ url_for('crisis_severity_delete', plan_id=plan.id, severity_id=sl.id) }}" onsubmit="return confirm('Delete this severity level? This cannot be undone.');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="btn small danger" type="submit">Del</button>
                     </form>
@@ -210,7 +210,7 @@
             <tr>
                 <td>{{ d.term }}</td><td>{{ d.definition }}</td>
                 <td class="actions-cell">
-                    <form method="post" action="{{ url_for('crisis_definition_delete', plan_id=plan.id, definition_id=d.id) }}">
+                    <form method="post" action="{{ url_for('crisis_definition_delete', plan_id=plan.id, definition_id=d.id) }}" onsubmit="return confirm('Delete this definition? This cannot be undone.');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="btn small danger" type="submit">Del</button>
                     </form>

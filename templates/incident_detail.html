@@ -49,7 +49,7 @@
             <td style="white-space: pre-line;">{{ u.update_text }}</td>
             <td>{{ u.logged_by or '-' }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('incident_update_delete', incident_id=incident.id, update_id=u.id) }}">
+                <form method="post" action="{{ url_for('incident_update_delete', incident_id=incident.id, update_id=u.id) }}" onsubmit="return confirm('Delete this update? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>

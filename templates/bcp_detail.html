@@ -48,7 +48,7 @@
             <td style="white-space: pre-line;">{{ s.left_text }}</td>
             <td style="white-space: pre-line;">{{ s.right_text if s.right_text != s.left_text else '' }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_pocket_guide_step_delete', bcp_id=bcp.id, step_id=s.id) }}">
+                <form method="post" action="{{ url_for('bcp_pocket_guide_step_delete', bcp_id=bcp.id, step_id=s.id) }}" onsubmit="return confirm('Delete this Pocket Guide step? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
@@ -89,7 +89,7 @@
                 {% endfor %}
             </td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_incident_flow_delete', bcp_id=bcp.id, flow_id=f.id) }}">
+                <form method="post" action="{{ url_for('bcp_incident_flow_delete', bcp_id=bcp.id, flow_id=f.id) }}" onsubmit="return confirm('Delete this Incident Flow checkpoint? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
@@ -148,32 +148,24 @@
     <h3>Key Internal Contacts</h3>
     {% if contacts %}
     <table class="compact">
-        <tr><th>Team Member</th><th>Role</th><th>Contact Details</th><th></th></tr>
+        <tr><th style="min-width:260px;">Team Member</th><th>Role</th><th style="text-align:center;">Contact Details</th><th></th></tr>
         {% for c in contacts %}
         <tr>
-            <td>{{ c.team_member }}</td><td>{{ c.role }}</td>
-            <td>
-                {% if not c.contact_details %}
-                    <span class="muted">&mdash;</span>
-                {% elif c.contact_details|upper == 'TBA' %}
-                    <span class="badge unrated">TBA</span>
-                {% elif '@' in c.contact_details %}
-                    <a class="contact-link" href="mailto:{{ c.contact_details }}">&#9993; {{ c.contact_details }}</a>
-                {% elif c.contact_details[0] in '+0123456789' %}
-                    <a class="contact-link" href="tel:{{ c.contact_details|replace(' ', '') }}">&#9742; {{ c.contact_details }}</a>
-                {% else %}
-                    {{ c.contact_details }}
-                {% endif %}
-            </td>
+            <td style="min-width:260px;"><input type="text" name="team_member" form="bcp-contact-{{ c.id }}" value="{{ c.team_member }}" title="{{ c.team_member }}" size="{{ [c.team_member|length + 2, 30]|max }}" style="width:100%; min-width:260px;"></td>
+            <td><input type="text" name="role" form="bcp-contact-{{ c.id }}" value="{{ c.role }}" style="width:100%;"></td>
+            <td><input type="text" name="contact_details" form="bcp-contact-{{ c.id }}" value="{{ c.contact_details }}" style="width:100%; text-align:center;"></td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_contact_delete', bcp_id=bcp.id, contact_id=c.id) }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button class="btn small danger" type="submit">Del</button>
-                </form>
+                <button class="btn small" type="submit" form="bcp-contact-{{ c.id }}">Save</button>
+                <button class="btn small danger" type="submit" form="bcp-contact-{{ c.id }}" formaction="{{ url_for('bcp_contact_delete', bcp_id=bcp.id, contact_id=c.id) }}" formnovalidate onclick="return confirm('Delete this contact? This cannot be undone.');">Del</button>
             </td>
         </tr>
         {% endfor %}
     </table>
+    {% for c in contacts %}
+    <form id="bcp-contact-{{ c.id }}" method="post" action="{{ url_for('bcp_contact_edit', bcp_id=bcp.id, contact_id=c.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+    {% endfor %}
     {% else %}
     <p class="muted" style="margin-bottom: 12px;">No contacts logged yet.</p>
     {% endif %}
@@ -197,7 +189,7 @@
             <td><input type="text" name="functions_text" form="bcp-function-{{ f.id }}" value="{{ f.functions_text }}" style="width:100%;"></td>
             <td class="actions-cell">
                 <button class="btn small" type="submit" form="bcp-function-{{ f.id }}">Save</button>
-                <button class="btn small danger" type="submit" form="bcp-function-{{ f.id }}" formaction="{{ url_for('bcp_function_delete', bcp_id=bcp.id, function_id=f.id) }}" formnovalidate>Del</button>
+                <button class="btn small danger" type="submit" form="bcp-function-{{ f.id }}" formaction="{{ url_for('bcp_function_delete', bcp_id=bcp.id, function_id=f.id) }}" formnovalidate onclick="return confirm('Delete this site function? This cannot be undone.');">Del</button>
             </td>
         </tr>
         {% endfor %}
@@ -230,7 +222,7 @@
             <td style="white-space: pre-line;">{{ t.task_description }}</td>
             <td>{{ t.who }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_task_delete', bcp_id=bcp.id, task_id=t.id) }}">
+                <form method="post" action="{{ url_for('bcp_task_delete', bcp_id=bcp.id, task_id=t.id) }}" onsubmit="return confirm('Delete this incident task? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
@@ -297,7 +289,7 @@
             <tr>
                 <td style="white-space: pre-line;">{{ s.vendor }}</td><td>{{ s.service_type }}</td><td>{{ s.contact_person }}</td><td style="white-space: pre-line;">{{ s.contact_details|linkify }}</td>
                 <td class="actions-cell">
-                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}">
+                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}" onsubmit="return confirm('Delete this supplier contact? This cannot be undone.');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="btn small danger" type="submit">Del</button>
                     </form>
@@ -333,7 +325,7 @@
             <tr>
                 <td>{{ s.vendor }}</td><td style="white-space: pre-line;">{{ s.contact_details|linkify }}</td>
                 <td class="actions-cell">
-                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}">
+                    <form method="post" action="{{ url_for('bcp_supplier_delete', bcp_id=bcp.id, supplier_id=s.id) }}" onsubmit="return confirm('Delete this supplier contact? This cannot be undone.');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button class="btn small danger" type="submit">Del</button>
                     </form>
@@ -363,7 +355,7 @@
         <tr>
             <td>{{ a.abbreviation }}</td><td>{{ a.meaning }}</td>
             <td class="actions-cell">
-                <form method="post" action="{{ url_for('bcp_abbreviation_delete', bcp_id=bcp.id, abbreviation_id=a.id) }}">
+                <form method="post" action="{{ url_for('bcp_abbreviation_delete', bcp_id=bcp.id, abbreviation_id=a.id) }}" onsubmit="return confirm('Delete this abbreviation? This cannot be undone.');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn small danger" type="submit">Del</button>
                 </form>
