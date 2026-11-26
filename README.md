@@ -276,10 +276,10 @@ routes, templates or schema. The pre-separation database snapshots
 (`bcm_tool.db.bak-before-dr-separation` and `bcm_tool.db.bak-before-revert-to-shared`) are kept for
 reference only.
 
-**Leftover tables:** the live `bcm_tool.db` still contains four `dr_*` tables from before the
-separation (`dr_systems`, `dr_tests`, `dr_test_attendees`, `dr_test_actions`; 130 systems and 1 test at
-the last check). Nothing in this app reads or writes them and they are not in `schema.sql`. Do not
-build on them; either export them to the DR tool and drop them, or leave them untouched.
+**Former `dr_*` tables:** exported to the DR tool's own database (`AI_Tool_DR/dr_tool/dr_tool.db`) and
+dropped from `bcm_tool.db` on 26 Nov 2026 (`dr_systems` 130 rows, `dr_tests` 1, `dr_test_attendees` 5,
+`dr_test_actions` 0; row-for-row verified). A pre-drop copy of the database is kept as
+`bcm_tool.db.bak-before-dr-tables-dropped-20261126`.
 
 Overall Risk Score = Likelihood × Impact Score (the highest of the five impact dimensions), and a
 site's Overall Rating is the average Overall Risk Score across its threats, mapped through the same
