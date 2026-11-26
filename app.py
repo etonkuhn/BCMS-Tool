@@ -172,10 +172,20 @@ with app.app_context():
 # Dashboard
 # ---------------------------------------------------------------------------
 
+
+def site_order(column="name"):
+    """SQL ORDER BY fragment giving the standard site display order (Durban, Cape Town, Pretoria,
+    Isle of Man, Richmond, then any others). Pass "s.name" when the sites table is aliased."""
+    return (
+        f"CASE {column} WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 "
+        "WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END"
+    )
+
+
 @app.route("/")
 def index():
     conn = get_db()
-    sites = conn.execute("SELECT * FROM sites ORDER BY CASE name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END").fetchall()
+    sites = conn.execute("SELECT * FROM sites ORDER BY " + site_order("name")).fetchall()
     site_summaries = []
     for site in sites:
         threats = conn.execute(
@@ -189,14 +199,14 @@ def index():
     ).fetchall()
     bcp_rows = conn.execute(
         "SELECT s.id AS site_id, s.name AS site_name, bc.id AS bcp_id, bc.current_version, bc.plan_owner "
-        "FROM sites s LEFT JOIN bcps bc ON bc.site_id = s.id ORDER BY CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END"
+        "FROM sites s LEFT JOIN bcps bc ON bc.site_id = s.id ORDER BY " + site_order("s.name")
     ).fetchall()
     crisis_plan_rows = conn.execute(
         "SELECT * FROM crisis_plans ORDER BY entity_name"
     ).fetchall()
     exercise_rows = conn.execute(
         "SELECT te.*, s.name AS site_name FROM test_exercises te JOIN sites s ON s.id = te.site_id "
-        "ORDER BY te.test_date DESC, CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END"
+        "ORDER BY te.test_date DESC, " + site_order("s.name")
     ).fetchall()
     incident_rows = conn.execute("SELECT * FROM incidents ORDER BY reported_at DESC, id DESC").fetchall()
 
@@ -253,7 +263,7 @@ def crisis_monitor():
 @app.route("/sites")
 def sites_list():
     conn = get_db()
-    sites = conn.execute("SELECT * FROM sites ORDER BY CASE name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END").fetchall()
+    sites = conn.execute("SELECT * FROM sites ORDER BY " + site_order("name")).fetchall()
     summaries = []
     for site in sites:
         threats = conn.execute("SELECT * FROM site_threats WHERE site_id = ?", (site["id"],)).fetchall()
@@ -528,7 +538,7 @@ def bias_list():
 @app.route("/bias/new", methods=["GET", "POST"])
 def bia_new():
     conn = get_db()
-    sites = conn.execute("SELECT * FROM sites ORDER BY CASE name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END").fetchall()
+    sites = conn.execute("SELECT * FROM sites ORDER BY " + site_order("name")).fetchall()
     if request.method == "POST":
         conn.execute(
             "INSERT INTO bias (entity_name, template_version, confidentiality, site_id) VALUES (?, ?, ?, ?)",
@@ -576,7 +586,7 @@ def bia_detail(bia_id):
 def bia_edit(bia_id):
     conn = get_db()
     bia = conn.execute("SELECT * FROM bias WHERE id = ?", (bia_id,)).fetchone()
-    sites = conn.execute("SELECT * FROM sites ORDER BY CASE name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END").fetchall()
+    sites = conn.execute("SELECT * FROM sites ORDER BY " + site_order("name")).fetchall()
     if bia is None:
         flash("BIA not found.", "error")
         return redirect(url_for("bias_list"))
@@ -752,7 +762,7 @@ def bcps_list():
     rows = conn.execute(
         "SELECT s.id AS site_id, s.name AS site_name, bc.id AS bcp_id, bc.current_version, "
         "bc.plan_owner, bc.updated_at "
-        "FROM sites s LEFT JOIN bcps bc ON bc.site_id = s.id ORDER BY CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END"
+        "FROM sites s LEFT JOIN bcps bc ON bc.site_id = s.id ORDER BY " + site_order("s.name")
     ).fetchall()
     return render_template("bcps_list.html", rows=rows)
 
@@ -1421,11 +1431,11 @@ def test_exercises_list():
     conn = get_db()
     rows = conn.execute(
         "SELECT te.*, s.name AS site_name FROM test_exercises te "
-        "JOIN sites s ON s.id = te.site_id ORDER BY te.test_date DESC, CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END"
+        "JOIN sites s ON s.id = te.site_id ORDER BY te.test_date DESC, " + site_order("s.name")
     ).fetchall()
     untested_sites = conn.execute(
         "SELECT s.* FROM sites s WHERE s.id NOT IN (SELECT DISTINCT site_id FROM test_exercises) "
-        "ORDER BY CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END"
+        "ORDER BY " + site_order("s.name")
     ).fetchall()
     return render_template("test_exercises_list.html", rows=rows, untested_sites=untested_sites)
 
@@ -1595,7 +1605,7 @@ def incidents_list():
         site_names = [
             r["name"] for r in conn.execute(
                 "SELECT s.name FROM incident_sites i_s JOIN sites s ON s.id = i_s.site_id "
-                "WHERE i_s.incident_id = ? ORDER BY CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END", (i["id"],)
+                "WHERE i_s.incident_id = ? ORDER BY " + site_order("s.name"), (i["id"],)
             ).fetchall()
         ]
         incidents_view.append({"incident": i, "site_names": site_names})
@@ -1605,7 +1615,7 @@ def incidents_list():
 @app.route("/incidents/new", methods=["GET", "POST"])
 def incident_new():
     conn = get_db()
-    sites = conn.execute("SELECT * FROM sites ORDER BY CASE name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END").fetchall()
+    sites = conn.execute("SELECT * FROM sites ORDER BY " + site_order("name")).fetchall()
     if request.method == "POST":
         values = _incident_form_to_values(request.form)
         cur = conn.execute(
@@ -1634,7 +1644,7 @@ def incident_detail(incident_id):
         return redirect(url_for("incidents_list"))
     sites = conn.execute(
         "SELECT s.* FROM incident_sites i_s JOIN sites s ON s.id = i_s.site_id "
-        "WHERE i_s.incident_id = ? ORDER BY CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END", (incident_id,)
+        "WHERE i_s.incident_id = ? ORDER BY " + site_order("s.name"), (incident_id,)
     ).fetchall()
     updates = conn.execute(
         "SELECT * FROM incident_updates WHERE incident_id = ? ORDER BY id", (incident_id,)
@@ -1649,7 +1659,7 @@ def incident_edit(incident_id):
     if incident is None:
         flash("Incident not found.", "error")
         return redirect(url_for("incidents_list"))
-    sites = conn.execute("SELECT * FROM sites ORDER BY CASE name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END").fetchall()
+    sites = conn.execute("SELECT * FROM sites ORDER BY " + site_order("name")).fetchall()
     if request.method == "POST":
         values = _incident_form_to_values(request.form)
         conn.execute(
@@ -1757,7 +1767,7 @@ def monthly_report(year, month):
 
     conn = get_db()
 
-    sites = conn.execute("SELECT * FROM sites ORDER BY CASE name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END").fetchall()
+    sites = conn.execute("SELECT * FROM sites ORDER BY " + site_order("name")).fetchall()
     site_summaries = []
     for site in sites:
         threats = conn.execute("SELECT * FROM site_threats WHERE site_id = ?", (site["id"],)).fetchall()
@@ -1766,7 +1776,7 @@ def monthly_report(year, month):
 
     bcp_rows = conn.execute(
         "SELECT s.id AS site_id, s.name AS site_name, bc.id AS bcp_id, bc.current_version, "
-        "bc.plan_owner, bc.updated_at FROM sites s LEFT JOIN bcps bc ON bc.site_id = s.id ORDER BY CASE s.name WHEN 'Durban' THEN 1 WHEN 'Cape Town' THEN 2 WHEN 'Pretoria' THEN 3 WHEN 'Isle of Man' THEN 4 WHEN 'Richmond' THEN 5 ELSE 6 END"
+        "bc.plan_owner, bc.updated_at FROM sites s LEFT JOIN bcps bc ON bc.site_id = s.id ORDER BY " + site_order("s.name")
     ).fetchall()
 
     bia_rows = conn.execute(
