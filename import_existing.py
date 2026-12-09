@@ -29,6 +29,7 @@ DURBAN_BCP_FILE = BASE_DIR / "Derivco_BCP_Durban.docx"
 DURBAN_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report_Durban.docx"
 CAPE_TOWN_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report Cape Town.docx"
 PRETORIA_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report Pretoria.docx"
+RICHMOND_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report Richmond.docx"
 PRETORIA_BIA_FILE = BASE_DIR / "BIA Pretoria.xlsx"
 IOM_BIA_FILE = BASE_DIR / "BIA_IOM.xlsx"
 RICHMOND_BIA_FILE = BASE_DIR / "BIA_Richmond.xlsx"
@@ -48,6 +49,18 @@ def _date_str(value):
     if isinstance(value, datetime):
         return value.strftime("%Y-%m-%d")
     return _clean(value)
+
+
+def _prose_date_to_iso(text):
+    """
+    Converts a prose date such as "3rd November 2026" to "2026-11-03", the format the
+    test_exercises table holds. Anything that doesn't parse is returned unchanged.
+    """
+    cleaned = re.sub(r"(\d+)(st|nd|rd|th)\b", r"\1", text.strip(), flags=re.IGNORECASE)
+    try:
+        return datetime.strptime(cleaned, "%d %B %Y").strftime("%Y-%m-%d")
+    except ValueError:
+        return text
 
 
 def parse_likelihood(label):
@@ -1350,7 +1363,7 @@ def import_test_exercise_report(conn, file_path, site_name):
 
     mandate_row0 = [c.text.strip() for c in tables[0].rows[0].cells]
     mandate_row1 = [c.text.strip() for c in tables[0].rows[1].cells]
-    test_date, plan_name = mandate_row0[1], mandate_row0[3]
+    test_date, plan_name = _prose_date_to_iso(mandate_row0[1]), mandate_row0[3]
     test_facilitator, plan_owner = mandate_row1[1], mandate_row1[3]
 
     existing = conn.execute(
@@ -1442,6 +1455,7 @@ def main():
     import_pretoria_bcp(conn)
     import_iom_bcp(conn)
     import_richmond_bcp(conn)
+    import_test_exercise_report(conn, RICHMOND_TEST_EXERCISE_FILE, "Richmond")
     conn.close()
     print("Done.")
 

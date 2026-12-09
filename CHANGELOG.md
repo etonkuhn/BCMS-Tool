@@ -2,6 +2,10 @@
 
 All notable changes to the BCMS Tool. Newest first. Dates are commit dates.
 
+## 2026-12-09
+- Imported the Richmond Test & Exercise report of 3 Nov 2026 (`Derivco_Test and Exercise Report Richmond.docx`) as a new exercise; added it to the importer.
+- The Test & Exercise importer now converts prose dates ("3rd November 2026") to ISO, so re-running it no longer duplicates records already stored with ISO dates. Added tests.
+
 ## 2026-11-26
 - Removed the four `dr_*` tables from `bcm_tool.db`; they were exported to the DR tool's own database.
 - Replaced the site-ordering `CASE` SQL repeated in 15 queries with one `site_order()` helper in `app.py`.
