@@ -15,7 +15,7 @@ A local-first web app covering all five pillars of the BCM programme, plus live 
 - **Crisis Management Plan** — one group-wide plan (not site-scoped): purpose/scope, activation
   process, CMT roster and role authorities, the scenario-response playbook, severity (P1-P4) guideline,
   definitions, and branding/communications guidance, mirroring the structure of
-  `6_Draft_Derivco Crisis Management Plan_TEMP.docx`.
+  `Derivco Crisis Management Plan_v2.0.docx`.
 - **Test & Exercise** — a log of BCP tests/drills (many per site over time): mandate, method/scenario,
   results (start/end time, RTO, test level achieved, success), attendance register, lessons learned, and
   follow-up actions, mirroring the structure of `Derivco_Test and Exercise Report_Durban.docx`.
@@ -120,7 +120,7 @@ skips it with a message if not, so re-running the script is safe even when a fil
 | `Derivco_Test and Exercise Report Cape Town.docx` | Cape Town test & exercise record | Present |
 | `Derivco_Test and Exercise Report Pretoria.docx` | Pretoria test & exercise record | Present |
 | `Sample_2_BIA.xlsx` | Sample process-based BIA | **Not in the folder.** The BIA import is skipped. The BIA already in the database came from this file and is unaffected. |
-| `6_Draft_Derivco Crisis Management Plan_TEMP.docx` | Group Crisis Management Plan | **Not in the folder.** The Crisis Plan import is skipped. A newer `7_Derivco Crisis Management Plan_v2.0.docx` exists in the folder but is not wired into the importer, and its layout has not been checked against the importer. |
+| `Derivco Crisis Management Plan_v2.0.docx` | Group Crisis Management Plan | In the folder. First run imports everything; re-runs sync only the version history, CMT roster and any new scenarios/definitions (tool-edited text sections and roles are left alone). Tables are found by header, not position. |
 | `Contacts (+Stakeholders) Directory.xlsx` | Nothing (referenced only) | Pretoria's BCP points to this external directory. It is not available to import. |
 
 Test & exercise reports for Isle of Man (`Derivco_Test and Exercise Report_IOM.docx`) and Richmond
@@ -313,3 +313,5 @@ so they never go stale if you edit a threat.
 3. See `20261125_BCMS_Tool_Recommended_Improvements.docx` in the parent folder for the full list of
    recommended improvements, and take authentication, hosting and secrets management to the AI
    Engineering team before anyone else uses the tool.
+#   B C M S - T o o l  
+ 
