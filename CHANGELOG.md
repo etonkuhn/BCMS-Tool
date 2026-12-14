@@ -2,6 +2,10 @@
 
 All notable changes to the BCMS Tool. Newest first. Dates are commit dates.
 
+## 2026-12-14
+- Crisis Management Plan importer now reads `Derivco Crisis Management Plan_v2.0.docx` (new table layout: no roles table, 3-column CMT roster) and finds tables by header.
+- Re-running it syncs version history (now V1.3 and V2.0 of 15/05/2026), the CMT roster and new scenarios/definitions without overwriting tool-edited text or responsibilities. Added tests.
+
 ## 2026-12-09
 - Imported the Richmond Test & Exercise report of 3 Nov 2026 (`Derivco_Test and Exercise Report Richmond.docx`) as a new exercise; added it to the importer.
 - The Test & Exercise importer now converts prose dates ("3rd November 2026") to ISO, so re-running it no longer duplicates records already stored with ISO dates. Added tests.

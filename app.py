@@ -182,6 +182,11 @@ def site_order(column="name"):
     )
 
 
+@app.route("/favicon.ico")
+def favicon():
+    return redirect(url_for("static", filename="derivco-logo.png"), code=301)
+
+
 @app.route("/")
 def index():
     conn = get_db()

@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).parent.parent  # AI_Tool folder
 SITE_RISK_FILE = BASE_DIR / "BIA Cape Town.xlsx"
 PROCESS_BIA_FILE = BASE_DIR / "Sample_2_BIA.xlsx"
 BCP_FILE = BASE_DIR / "Derivco_BCP_Cape Town.docx"
-CRISIS_PLAN_FILE = BASE_DIR / "6_Draft_Derivco Crisis Management Plan_TEMP.docx"
+CRISIS_PLAN_FILE = BASE_DIR / "Derivco Crisis Management Plan_v2.0.docx"
 DURBAN_BCP_FILE = BASE_DIR / "Derivco_BCP_Durban.docx"
 DURBAN_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report_Durban.docx"
 CAPE_TOWN_TEST_EXERCISE_FILE = BASE_DIR / "Derivco_Test and Exercise Report Cape Town.docx"
@@ -434,26 +434,76 @@ def _split_ownership_review_approval(paragraphs):
     )
 
 
+def _slash_date_to_iso(text):
+    """'15/05/2026' -> '2026-05-15'. Anything unparseable is returned unchanged."""
+    try:
+        return datetime.strptime(text.strip(), "%d/%m/%Y").strftime("%Y-%m-%d")
+    except ValueError:
+        return text
+
+
+def _crisis_tables(tables):
+    """Identify the Crisis Plan tables by their header row rather than position - the v2.0 layout
+    dropped the roles table and added a merged title row above the team table's header."""
+    found = {}
+    for t in tables:
+        headers = []
+        for r in t.rows[:2]:
+            headers = [c.text.strip().lower() for c in r.cells]
+            if headers and headers[0] in ("revision", "name", "scenario", "term", "p-level", "role"):
+                break
+        first = headers[0] if headers else ""
+        key = {"revision": "versions", "name": "team", "scenario": "scenarios", "term": "definitions",
+               "p-level": "severity", "role": "roles"}.get(first)
+        if key and key not in found:
+            found[key] = t
+    return found
+
+
+def _crisis_rows(table, skip=1):
+    """Cell texts per data row; the header (plus a merged title row, if any) is skipped."""
+    rows = [[c.text.strip() for c in r.cells] for r in table.rows]
+    header_at = next((i for i, r in enumerate(rows[:2]) if r[0] in
+                      ("Revision", "Name", "Scenario", "Term", "P-Level", "Role")), 0)
+    return [r for r in rows[header_at + 1:] if any(r)]
+
+
+_LEADER_SUFFIX = re.compile(r"\s*[-\u2013]\s*Crisis Management Team Leader\s*$")
+
+
+def _team_rows(table):
+    """(name, role, contact_details) per CMT member, tolerating a 3- or 4-column layout."""
+    out = []
+    for r in _crisis_rows(table):
+        name = _LEADER_SUFFIX.sub("", r[0].replace("\xa0", " ")).strip()
+        out.append((name, r[1], r[2]))
+    return out
+
+
 def import_crisis_plan(conn):
+    """First run: full import. Later runs: sync only what the Word document owns (version history,
+    CMT roster, any new scenarios/definitions). Text sections and roles are edited in the tool and
+    are left untouched so those edits are not overwritten."""
     if not CRISIS_PLAN_FILE.exists():
         print(f"Skipping Crisis Management Plan import - file not found: {CRISIS_PLAN_FILE}")
         return
 
     wb = docx.Document(CRISIS_PLAN_FILE)
-    tables = wb.tables
+    tb = _crisis_tables(wb.tables)
 
     title = next((p.text.strip() for p in wb.paragraphs if p.style.name == "Heading 1"), "")
     entity_name = title.replace("Crisis Management Plan", "").strip() or "Derivco Holdings Ltd."
 
-    existing = conn.execute("SELECT id FROM crisis_plans WHERE entity_name = ?", (entity_name,)).fetchone()
-    if existing:
-        print(f"{entity_name} Crisis Management Plan already imported - skipping.")
-        return
-
     version_rows = [
-        [c.text.strip() for c in r.cells] for r in tables[0].rows[1:] if r.cells[0].text.strip()
+        [r[0], _slash_date_to_iso(r[1]), r[2], r[3]] for r in _crisis_rows(tb["versions"]) if r[0]
     ]
     current_version = version_rows[-1][0] if version_rows else ""
+
+    existing = conn.execute("SELECT id FROM crisis_plans WHERE entity_name = ?", (entity_name,)).fetchone()
+    if existing:
+        _sync_crisis_plan(conn, existing["id"], tb, version_rows, current_version)
+        print(f"{entity_name} Crisis Management Plan already imported - synced version history and roster.")
+        return
 
     purpose_scope_text = "\n\n".join(_section_text(wb.paragraphs, "Purpose, Scope & Objectives"))
     activation_text = "\n\n".join(
@@ -468,7 +518,7 @@ def import_crisis_plan(conn):
     )
     ownership_text, review_text, approval_text = _split_ownership_review_approval(wb.paragraphs)
     branding_guidance_text = "\n\n".join(
-        _section_text(wb.paragraphs, "Appendix D – Branding & Communications Guidance")
+        _section_text(wb.paragraphs, "Appendix D \u2013 Branding & Communications Guidance")
     )
 
     cur = conn.execute(
@@ -490,40 +540,24 @@ def import_crisis_plan(conn):
             (plan_id, revision, revision_date, changed_by, comments),
         )
 
-    for name, role, contact_details, responsibility in [
-        [c.text.strip() for c in r.cells] for r in tables[1].rows[2:]
-    ]:
+    for name, role, contact_details in _team_rows(tb["team"]):
         conn.execute(
             "INSERT INTO crisis_team_contacts (plan_id, name, role, contact_details, responsibility) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (plan_id, name, role, contact_details, responsibility),
+            "VALUES (?, ?, ?, ?, '')",
+            (plan_id, name, role, contact_details),
         )
 
-    for role, responsibilities, key_authority in [
-        [c.text.strip() for c in r.cells] for r in tables[2].rows[1:]
-    ]:
-        conn.execute(
-            "INSERT INTO crisis_team_roles (plan_id, role, responsibilities, key_authority) "
-            "VALUES (?, ?, ?, ?)",
-            (plan_id, role, responsibilities, key_authority),
-        )
+    if "roles" in tb:
+        for role, responsibilities, key_authority in _crisis_rows(tb["roles"]):
+            conn.execute(
+                "INSERT INTO crisis_team_roles (plan_id, role, responsibilities, key_authority) "
+                "VALUES (?, ?, ?, ?)",
+                (plan_id, role, responsibilities, key_authority),
+            )
 
-    for i, row in enumerate(tables[3].rows[1:]):
-        scenario, initial_actions = [c.text.strip() for c in row.cells]
-        conn.execute(
-            "INSERT INTO crisis_scenario_actions (plan_id, scenario, initial_actions, sort_order) "
-            "VALUES (?, ?, ?, ?)",
-            (plan_id, scenario, initial_actions, i),
-        )
+    _insert_missing_scenarios_and_definitions(conn, plan_id, tb)
 
-    for term, definition in [[c.text.strip() for c in r.cells] for r in tables[4].rows[1:]]:
-        conn.execute(
-            "INSERT INTO crisis_definitions (plan_id, term, definition) VALUES (?, ?, ?)",
-            (plan_id, term, definition),
-        )
-
-    for i, row in enumerate(tables[5].rows[1:]):
-        p_level, response_posture = [c.text.strip() for c in row.cells]
+    for i, (p_level, response_posture) in enumerate(_crisis_rows(tb["severity"])):
         conn.execute(
             "INSERT INTO crisis_severity_levels (plan_id, p_level, response_posture, sort_order) "
             "VALUES (?, ?, ?, ?)",
@@ -532,6 +566,50 @@ def import_crisis_plan(conn):
 
     conn.commit()
     print(f"Imported {entity_name} Crisis Management Plan (plan_id={plan_id}).")
+
+
+def _insert_missing_scenarios_and_definitions(conn, plan_id, tb):
+    have = {r[0] for r in conn.execute("SELECT scenario FROM crisis_scenario_actions WHERE plan_id = ?", (plan_id,))}
+    next_order = conn.execute(
+        "SELECT COALESCE(MAX(sort_order), -1) + 1 FROM crisis_scenario_actions WHERE plan_id = ?", (plan_id,)
+    ).fetchone()[0]
+    for scenario, initial_actions in _crisis_rows(tb["scenarios"]):
+        if scenario not in have:
+            conn.execute(
+                "INSERT INTO crisis_scenario_actions (plan_id, scenario, initial_actions, sort_order) "
+                "VALUES (?, ?, ?, ?)", (plan_id, scenario, initial_actions, next_order))
+            next_order += 1
+    have = {r[0] for r in conn.execute("SELECT term FROM crisis_definitions WHERE plan_id = ?", (plan_id,))}
+    for term, definition in _crisis_rows(tb["definitions"]):
+        if term not in have:
+            conn.execute("INSERT INTO crisis_definitions (plan_id, term, definition) VALUES (?, ?, ?)",
+                         (plan_id, term, definition))
+
+
+def _sync_crisis_plan(conn, plan_id, tb, version_rows, current_version):
+    conn.execute("UPDATE crisis_plans SET current_version = ? WHERE id = ?", (current_version, plan_id))
+    conn.execute("DELETE FROM crisis_plan_versions WHERE plan_id = ?", (plan_id,))
+    for revision, revision_date, changed_by, comments in version_rows:
+        conn.execute(
+            "INSERT INTO crisis_plan_versions (plan_id, revision, revision_date, changed_by, comments) "
+            "VALUES (?, ?, ?, ?, ?)", (plan_id, revision, revision_date, changed_by, comments))
+    roster = _team_rows(tb["team"])
+    for name, role, contact_details in roster:
+        # Update by name so any responsibility text entered in the tool is preserved.
+        cur = conn.execute(
+            "UPDATE crisis_team_contacts SET role = ?, contact_details = ? WHERE plan_id = ? AND name = ?",
+            (role, contact_details, plan_id, name))
+        if cur.rowcount == 0:
+            conn.execute(
+                "INSERT INTO crisis_team_contacts (plan_id, name, role, contact_details, responsibility) "
+                "VALUES (?, ?, ?, ?, '')", (plan_id, name, role, contact_details))
+    names = [n for n, _, _ in roster]
+    stale = [r[0] for r in conn.execute("SELECT name FROM crisis_team_contacts WHERE plan_id = ?", (plan_id,))
+             if r[0] not in names]
+    if stale:
+        print(f"Warning: CMT members in the tool but not in the document (left in place): {stale}")
+    _insert_missing_scenarios_and_definitions(conn, plan_id, tb)
+    conn.commit()
 
 
 def import_durban_bcp(conn):
